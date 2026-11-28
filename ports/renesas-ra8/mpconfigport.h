@@ -11,6 +11,16 @@
 #include <alloca.h>
 #include "mpconfigboard.h"
 
+#ifndef MICROPY_ENABLE_GC
+#define MICROPY_ENABLE_GC					1
+#endif
+
+#if MICROPY_ENABLE_GC
+#ifndef MICROPY_HEAP_SIZE
+#define MICROPY_HEAP_SIZE					(128 * 1024)
+#endif
+#endif
+
 #ifndef MP_STATE_PORT
 #define MP_STATE_PORT 						MP_STATE_VM
 #endif

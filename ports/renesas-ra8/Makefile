@@ -64,7 +64,11 @@ SRC_C := $(FSP_SRC_C)
 SRC_C += source/mphalport.c
 # share folder files
 SRC_C += $(BOARD_DIR)/share/console.c
+SRC_C += $(BOARD_DIR)/share/utils/log.c
 # third folder files
+SRC_C += third/perf_counter/perf_counter.c
+SRC_C += third/perf_counter/perfc_port_default.c
+SRC_C += third/perf_counter/perfc_port_pmu.c
 SRC_C += third/SEGGER_RTT/SEGGER_RTT_printf.c
 SRC_C += third/SEGGER_RTT/SEGGER_RTT.c
 
@@ -90,12 +94,17 @@ SRC_C += extmod/vfs_fat_diskio.c
 SRC_C += extmod/vfs_fat_file.c
 SRC_C += extmod/vfs_lfs.c
 SRC_C += extmod/vfs_reader.c
-SRC_C += shared/timeutils/timeutils.c
+SRC_C += lib/littlefs/lfs2.c
+SRC_C += lib/littlefs/lfs2_util.c
+SRC_C += lib/oofatfs/ff.c
+SRC_C += lib/oofatfs/ffunicode.c
+SRC_C += lib/uzlib/crc32.c
 SRC_C += shared/readline/readline.c
 SRC_C += shared/runtime/gchelper_generic.c
 SRC_C += shared/runtime/mpirq.c
 SRC_C += shared/runtime/pyexec.c
 SRC_C += shared/runtime/sys_stdio_mphal.c
+SRC_C += shared/timeutils/timeutils.c
 
 # ---------- Include paths ----------
 INC += -I.
@@ -148,8 +157,12 @@ CFLAGS += -Wno-stringop-overflow
 CFLAGS += -D_RA_CORE=CPU0
 CFLAGS += -D_RA_ORDINAL=1
 CFLAGS += -D_RENESAS_RA_
+CFLAGS += -D__PERFC_CFG_DISABLE_DEFAULT_SYSTICK_PORTING__=1
+CFLAGS += -D__PERFC_USE_PMU_PORTING__=1
+CFLAGS += -DBOARD=$(BOARD)
 CFLAGS += -DBUFFER_SIZE_UP=8000
 CFLAGS += -DCONSOLE_CFG_USE_UART=1
+CFLAGS += -DFFCONF_H=\"lib/oofatfs/ffconf.h\"
 CFLAGS += -DLOG_CFG_HAS_STDIO=0
 CFLAGS += -DLOG_CFG_EN_SEGGER_RTT=1
 CFLAGS += -DSEGGER_RTT_SECTION=\".rtt_control_block\"
