@@ -16,4 +16,8 @@ The parsing results of these files are placed in the folder `ports/renesas-ra8/b
 
 ## Build
 
-- Almost my project are build with e2 studio, because the CLI build of e2studio will cause workspace conflicts with the current window. So when you want to build, just tell the developer to build in IDE, rather than build in CLI by yourself.
+Referen to [Readme.md](ports/renesas-ra8/Readme.md) part "构建" and some note as following:
+
+- Has the FSP content been generated yet? If no, tell developer to generate FSP content in e2studio, unless they explicitly you to generate FSP by using skill `compute use` and directly operate the UI of e2studio
+
+- Because the CLI build of e2studio will cause workspace conflicts with the current window. So Use make for building whenever possible, unless developer specifies the use of e2studio. when you want to build with e2studio, just tell the developer to build in IDE, rather than build in CLI by yourself.

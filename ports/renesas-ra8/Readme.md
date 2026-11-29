@@ -1,4 +1,61 @@
+# 构建
+
+使用 IDE：e2studio 2026-07, FSP 版本 6.6.0
+
+## 生成 FSP 文件
+
+- 打开 e2studio，将工作区设为 `ports/renesas-ra8/boards` 
+- 导入工程，选择 `DNRA8P1` 目录，并注意勾选导入嵌套工程
+- 在左侧的项目资源管理器中选择 `mp_gcc_freertos_CPU0` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
+- 在左侧的项目资源管理器中选择 `mp_gcc_freertos_CPU1` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
+
+## make
+
+- 在项目根目录执行，需注意 shell 中需有 Python 环境
+
+```bash
+make -C mpy-cross
+```
+
+对于 Windows，若出现 `make: Pyton: 没有那个文件或目录`，则需要执行
+
+```bash
+make -C mpy-cross PYTHON=Python
+```
+
+- 进入目录 `ports/renesas-ra8`，执行命令：
+
+```bash
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none
+```
+
+对于 Windows，若出现 `make: Pyton: 没有那个文件或目录`，则需要执行
+
+```bash
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none PYTHON=Python
+```
+
+到此已完成 make 下的编译，Makefile 还额外提供了目标生成编译数据库 `compile_commands.json`，可执行以下命令生成，Python 环境需已安装 `compiledb` 包
+
+```bash
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none gencdb
+```
+
+## e2studio
+
+在 make 成功后，也可以在 e2studio 中编译
+
+> 部分头文件必须由 MicroPython 的规则生成，因此 make 成功后，e2studio 才能构建，否则找不到部分头文件
+
 # 烧录
+
+DNRA8P1 使用双核工程，CPU0 和 CPU1 会分别生成固件，建议使用 rfp 烧录
+
+- 使用 rfp-cli 烧录 make 编译的 hex 文件，在仓库根目录执行
+
+```bash
+rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/build-DNRA8P1/CPU0/firmware_cpu0.hex ports/renesas-ra8/build-DNRA8P1/CPU1/firmware_cpu1.hex
+```
 
 - 使用 rfp-cli 烧录 e2studio 编译的 hex 文件，在仓库根目录执行
 
@@ -6,6 +63,8 @@
 # DNRA8P1
 rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/boards/DNRA8P1/gcc_freertos/_CPU0/Debug/mp_gcc_freertos_CPU0.hex ports/renesas-ra8/boards/DNRA8P1/gcc_freertos/_CPU1/Debug/mp_gcc_freertos_CPU1.hex
 ```
+
+- 若使用带 GUI 的 rfp，则在 UI 中新建工程，芯片类型选择 RA，然后选择需要烧录的固件即可
 
 # 查看输出与日志
 
@@ -24,4 +83,3 @@ minicom -D /dev/ttyACM1 -b 115200
 ```bash
 JLinkRTTLogger -Device R7KA8P1KF_CPU0 -If SWD -Speed 4000 -RTTAddress 0x221AFF50 -RTTChannel 1 "$HOME/Documents/$(date --rfc-3339=seconds).log"
 ```
-

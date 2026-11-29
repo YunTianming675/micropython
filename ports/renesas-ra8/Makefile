@@ -14,6 +14,10 @@ else
 CROSS_COMPILE = $(FSP_GCC)/bin/arm-none-eabi-
 endif
 
+/* target gencdb need this variable to not exec make_cpu1.mk when using a dual core project.
+ * Otherwise some macro will incorrect */
+IS_GENCDB ?= false
+
 include ../../py/mkenv.mk
 
 # ---------- Board selection ----------
@@ -228,12 +232,14 @@ $(THIRT_OBJ): CFLAGS += -w
 
 all: $(BUILD)/$(FIRMWARE_NAME).elf $(BUILD)/$(FIRMWARE_NAME).hex $(BUILD)/$(FIRMWARE_NAME).bin
 
+ifeq ($(IS_GENCDB),false)
 ifeq ($(FSP_IS_DUAL_CORE_PROJECT),true)
 all: cpu1
 
 .PHONY: cpu1
 cpu1:
 	$(Q)$(MAKE) -f make_cpu1.mk BOARD="$(BOARD)" CROSS_COMPILE="$(CROSS_COMPILE)" all
+endif
 endif
 
 FSP_LD_INPUTS := $(__FSP_LD_SCRIPT) $(addprefix $(__FSP_PROJECT_DIR)/Debug/,memory_regions.ld fsp_gen.ld)
@@ -257,7 +263,7 @@ hex: $(BUILD)/$(FIRMWARE_NAME).hex
 # Require python package: compiledb
 .PHONY: gencdb
 gencdb:
-	compiledb -n make BOARD=$(BOARD)
+	compiledb -n make BOARD=$(BOARD) IS_GENCDB=true
 	mkdir -p $(BUILD)
 	mv compile_commands.json $(BUILD)
 
