@@ -107,6 +107,7 @@ void CONSOLE_Task(void);
 #endif
 
 #if CONSOLE_CFG_USE_RPMSG
+bool CONSOLE_IsConnect(void);
 /* Three extra function is need when using RPMSG, put them in IPC IRQ function */
 void CONSOLE_IPCIrqHandle(void);
 void CONSOLE_IPCMsgHandle(uint32_t msg);

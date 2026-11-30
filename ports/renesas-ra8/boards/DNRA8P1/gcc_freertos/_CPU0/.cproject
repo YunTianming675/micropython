@@ -95,7 +95,7 @@
 									<listOptionValue builtIn="false" value="__PERFC_USE_PMU_PORTING__=1"/>
 									<listOptionValue builtIn="false" value="BOARD=DNRA8P1"/>
 									<listOptionValue builtIn="false" value="BUFFER_SIZE_UP=8000"/>
-									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_UART=1"/>
+									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_RPMSG=1"/>
 									<listOptionValue builtIn="false" value="FFCONF_H=STRCAT(lib/oofatfs/ffconf.h)"/>
 									<listOptionValue builtIn="false" value="LOG_CFG_HAS_STDIO=0"/>
 									<listOptionValue builtIn="false" value="LOG_CFG_EN_SEGGER_RTT=1"/>

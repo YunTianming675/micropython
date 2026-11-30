@@ -511,8 +511,50 @@ int _write(int fd, char *pBuffer, int size)
     }
 #elif CONSOLE_CFG_USE_USB
     /* TODO Wait implementation */
-#elif CONSOLE_CFG_USE_RPMSG
-    /* TODO Wait implementation */
+#elif CONSOLE_CFG_USE_RPMSG && (I_AM_PRINTER == 0)
+    int i;
+
+    char *pch = pBuffer;
+    int repeat = size / CONSOLE_CFG_RPMSG_W_SIZE;
+    int remain = size % CONSOLE_CFG_RPMSG_W_SIZE;
+    struct OutputPackage *o = NULL;
+
+    if (s_ocache == NULL) {
+    	return -1;
+    }
+
+    o = &s_ocache[s_otail];
+    CONSOLE_LockTake(RPMSG_LOCK_OUTPUT);
+    IO_LOCK_TAKE(o);
+    __DMB();
+    for (i = 0; i < repeat; i++) {
+    	memcpy(o->data, pch, CONSOLE_CFG_RPMSG_W_SIZE);
+    	o->length = CONSOLE_CFG_RPMSG_W_SIZE;
+    	s_otail++;
+    	if (s_otail == CONSOLE_CFG_RPMSG_W_NUM) {
+    		s_otail = 0;
+    	}
+    	if (s_otail == s_ohead) {
+    		s_ohead++;
+    	}
+    	if (s_ohead == CONSOLE_CFG_RPMSG_W_NUM) {
+    		s_ohead = 0;
+    	}
+    	o = &s_ocache[s_otail];
+    	pch = &pch[CONSOLE_CFG_RPMSG_W_SIZE];
+    }
+    o = &s_ocache[s_otail];
+    memcpy(o->data, pch, remain);
+    o->length = (uint32_t)remain;
+    IO_LOCK_GIVE(o);
+    CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
+
+    if (s_requester.sm_send == SEND_SM_DONE) {
+		s_requester.status = REQUESTER_SEND_DATA;
+		s_requester.sm_send = SEND_SM_WAIT_ACK;
+		s_requester.should_handle = 1;
+		R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
+    }
 #elif CONSOLE_CFG_USE_LCD
     for (int i = 0; i < size; i++) {
     	CONSOLE_LCD_Putchar(pBuffer[i]);
@@ -572,9 +614,11 @@ void CONSOLE_Init(void)
 	memset(&s_icache, 0, sizeof(s_icache));
 	memset(&s_ocache, 0, sizeof(s_ocache));
 	memset(&s_rec_queue, 0, sizeof(s_rec_queue));
-	s_printer.should_handle = 0;
 	s_printer.status = PRINTER_UNCONNECT;
-	s_printer.sm_connect = CONNECT_SM_WAIT_IRQ;
+	s_printer.sm_connect = CONNECT_SM_WAIT_ACK;
+	s_printer.sm_send = SEND_SM_DONE;
+	s_printer.should_handle = 1;
+	R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
 #endif
 }
 
@@ -1024,6 +1068,16 @@ void CONSOLE_Init(void)
 	CONSOLE_LOGD("Wait printer connect");
 }
 
+bool CONSOLE_IsConnect(void)
+{
+	if (s_requester.status == REQUESTER_UNCONNECT) {
+		return false;
+	}
+	else {
+		return true;
+	}
+}
+
 unsigned CONSOLE_Read(void* buffer, unsigned size)
 {
 	uint16_t i;
@@ -1133,7 +1187,7 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 		s_rec_queue.size++;
 		if (s_rec_queue.size == CONSOLE_CFG_RPMSG_R_NUM) {
 			s_rec_queue.size--;
-			for (i = 0; i < (CONSOLE_CFG_RPMSG_R_NUM - 1); i++) {
+			for (i = 1; i < (CONSOLE_CFG_RPMSG_R_NUM - 1); i++) {
 				s_rec_queue.addr[i] = s_rec_queue.addr[i - 1];
 			}
 		}
@@ -1295,6 +1349,16 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 
 /* Normally, it's for CONSOLE_CFG_USE_RPMSG and when CPU is CPU1 */
 #if I_AM_PRINTER
+bool CONSOLE_IsConnect(void)
+{
+	if (s_printer.status == PRINTER_UNCONNECT) {
+		return false;
+	}
+	else {
+		return true;
+	}
+}
+
 void CONSOLE_IPCIrqHandle(void)
 {
 	switch (s_printer.status) {
@@ -1367,6 +1431,8 @@ void CONSOLE_Task(void)
 
 	struct OutputPackage *op = NULL;
 
+	(void)u32i;
+
 	if ((s_printer.status == PRINTER_RECEIVE_DATA) || (s_printer.status == PRINTER_UNCONNECT)) {
 		return;
 	}
@@ -1377,9 +1443,14 @@ void CONSOLE_Task(void)
 			op = (struct OutputPackage *)s_rec_queue.addr[i];
 			IO_LOCK_TAKE(op);
 			__DMB();
+		#if defined(__ARMCOMPILER_VERSION)
 			for (u32i = 0; u32i < op->length; u32i++) {
 				__fputc(op->data[u32i], NULL);
 			}
+		#elif defined(__clang_version__)
+		#else
+			_write(0, op->data, op->length);
+		#endif
 			memset(op, 0, sizeof(struct OutputPackage));
 			__DMB();
 			IO_LOCK_GIVE(op);

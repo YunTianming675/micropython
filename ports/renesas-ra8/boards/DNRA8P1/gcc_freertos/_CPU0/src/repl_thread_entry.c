@@ -39,6 +39,8 @@ static uint8_t s_cpu1_up_buffer[SEGGER_UP_BUFFER_1_SIZE] __attribute__((section(
 static char s_mp_heap[MICROPY_HEAP_SIZE];
 #endif
 
+static void waitConsoleConnect(void);
+
 void repl_thread_entry(void *pvParameters)
 {
 	int result;
@@ -48,13 +50,12 @@ void repl_thread_entry(void *pvParameters)
 	perfc_init(false);
 	SEGGER_RTT_Init();
 	SEGGER_RTT_ConfigUpBuffer(1, "CPU1", s_cpu1_up_buffer, SEGGER_UP_BUFFER_1_SIZE, SEGGER_RTT_MODE_NO_BLOCK_SKIP);
+
+	R_IPC_Open(g_ipc0.p_ctrl, g_ipc0.p_cfg);
+	R_IPC_Open(g_ipc1.p_ctrl, g_ipc1.p_cfg);
 	R_BSP_SecondaryCoreStart();
-
 	CONSOLE_Init();
-
-	puts("\x1b[2J\x1b[H");
-    puts("\x1B[0m");
-	printf("FSP Version: %s\r\n", FSP_VERSION_STRING);
+	waitConsoleConnect();
 
 soft_reset:
 	/* Must less than thread stack size, current: 0x2000 */
@@ -119,3 +120,19 @@ void LOG_GetTime(uint32_t *s, uint32_t *ms)
 	*ms = tick % 1000;
 }
 #endif
+
+static void waitConsoleConnect(void)
+{
+	uint32_t cnt = 0;
+
+	while (CONSOLE_IsConnect() == false) {
+		vTaskDelay(1);
+		cnt++;
+		if (cnt >= 2000) {
+			cnt = 0;
+			LOGE("Console still doesn't connect");
+		}
+	}
+
+	LOGD("Console connect");
+}

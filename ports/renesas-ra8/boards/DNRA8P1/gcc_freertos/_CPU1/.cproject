@@ -93,8 +93,11 @@
 									<listOptionValue builtIn="false" value="_RA_CORE=CPU1"/>
 									<listOptionValue builtIn="false" value="_RA_PRIMARY_CORE=CPU0"/>
 									<listOptionValue builtIn="false" value="_RA_ORDINAL=2"/>
-									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_RTT=1"/>
-									<listOptionValue builtIn="false" value="CONSOLE_CFG_RTT_INDEX=1"/>
+									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_UART=1"/>
+									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_RPMSG=1"/>
+									<listOptionValue builtIn="false" value="LOG_CFG_HAS_STDIO=0"/>
+									<listOptionValue builtIn="false" value="LOG_CFG_EN_SEGGER_RTT=1"/>
+									<listOptionValue builtIn="false" value="LOG_CFG_RTT_CHANNEL=1"/>
 									<listOptionValue builtIn="false" value="STRCAT(x)=#x"/>
 									<listOptionValue builtIn="false" value="SEGGER_RTT_SECTION=STRCAT(.rtt_control_block)"/>
 									<listOptionValue builtIn="false" value="SEGGER_RTT_BUFFER_SECTION=STRCAT(.bss.rtt_share)"/>
@@ -283,7 +286,7 @@
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="ra_gen"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="share"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src"/>
-						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="third"/>
+						<entry excluding="perf_counter" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="third"/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -575,7 +578,7 @@
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="ra_gen"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="share"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src"/>
-						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="third"/>
+						<entry excluding="perf_counter" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="third"/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>

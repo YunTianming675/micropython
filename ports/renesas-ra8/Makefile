@@ -14,8 +14,8 @@ else
 CROSS_COMPILE = $(FSP_GCC)/bin/arm-none-eabi-
 endif
 
-/* target gencdb need this variable to not exec make_cpu1.mk when using a dual core project.
- * Otherwise some macro will incorrect */
+# target gencdb need this variable to not exec make_cpu1.mk when using a dual core project.
+# Otherwise some macro will incorrect
 IS_GENCDB ?= false
 
 include ../../py/mkenv.mk
@@ -165,7 +165,7 @@ CFLAGS += -D__PERFC_CFG_DISABLE_DEFAULT_SYSTICK_PORTING__=1
 CFLAGS += -D__PERFC_USE_PMU_PORTING__=1
 CFLAGS += -DBOARD=$(BOARD)
 CFLAGS += -DBUFFER_SIZE_UP=8000
-CFLAGS += -DCONSOLE_CFG_USE_UART=1
+CFLAGS += -DCONSOLE_CFG_USE_RPMSG=1
 CFLAGS += -DFFCONF_H=\"lib/oofatfs/ffconf.h\"
 CFLAGS += -DLOG_CFG_HAS_STDIO=0
 CFLAGS += -DLOG_CFG_EN_SEGGER_RTT=1

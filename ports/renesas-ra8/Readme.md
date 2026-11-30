@@ -17,7 +17,7 @@
 make -C mpy-cross
 ```
 
-对于 Windows，若出现 `make: Pyton: 没有那个文件或目录`，则需要执行
+对于 Windows，若出现 `python3: not found`，则需要执行
 
 ```bash
 make -C mpy-cross PYTHON=Python
@@ -29,7 +29,7 @@ make -C mpy-cross PYTHON=Python
 make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none
 ```
 
-对于 Windows，若出现 `make: Pyton: 没有那个文件或目录`，则需要执行
+对于 Windows，若出现 `python3: not found`，则需要执行
 
 ```bash
 make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none PYTHON=Python
