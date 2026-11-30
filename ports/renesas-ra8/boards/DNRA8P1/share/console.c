@@ -525,11 +525,13 @@ int _write(int fd, char *pBuffer, int size)
 
     o = &s_ocache[s_otail];
     CONSOLE_LockTake(RPMSG_LOCK_OUTPUT);
-    IO_LOCK_TAKE(o);
     __DMB();
+
     for (i = 0; i < repeat; i++) {
+    	IO_LOCK_TAKE(o);
     	memcpy(o->data, pch, CONSOLE_CFG_RPMSG_W_SIZE);
     	o->length = CONSOLE_CFG_RPMSG_W_SIZE;
+    	IO_LOCK_GIVE(o);
     	s_otail++;
     	if (s_otail == CONSOLE_CFG_RPMSG_W_NUM) {
     		s_otail = 0;
@@ -543,10 +545,25 @@ int _write(int fd, char *pBuffer, int size)
     	o = &s_ocache[s_otail];
     	pch = &pch[CONSOLE_CFG_RPMSG_W_SIZE];
     }
-    o = &s_ocache[s_otail];
-    memcpy(o->data, pch, remain);
-    o->length = (uint32_t)remain;
-    IO_LOCK_GIVE(o);
+
+    if (remain > 0) {
+		o = &s_ocache[s_otail];
+		IO_LOCK_TAKE(o);
+		memcpy(o->data, pch, remain);
+		o->length = (uint32_t)remain;
+		IO_LOCK_GIVE(o);
+		s_otail++;
+		if (s_otail == CONSOLE_CFG_RPMSG_W_NUM) {
+			s_otail = 0;
+		}
+		if (s_otail == s_ohead) {
+			s_ohead++;
+		}
+		if (s_ohead == CONSOLE_CFG_RPMSG_W_NUM) {
+			s_ohead = 0;
+		}
+    }
+
     CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
 
     if (s_requester.sm_send == SEND_SM_DONE) {
