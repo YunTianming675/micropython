@@ -1,0 +1,270 @@
+<mxfile host="65bd71144e">
+    <diagram id="PDCEuBJMydWlZVIAt6LH" name="第 1 页">
+        <mxGraphModel dx="1382" dy="993" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-55" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-10" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-11">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-91" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-10" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="T1AvDI3WMgtzQcPh274x-52">
+                    <mxGeometry relative="1" x="-0.0541" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="940" y="55"/>
+                            <mxPoint x="940" y="130"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：CONSOLE_CFG_IPC_EVENT" vertex="1">
+                    <mxGeometry height="30" width="230" x="60" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-56" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-11" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-18">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-57" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-11" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-16">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = REQUESTER_SEND_DATA&lt;div&gt;sm_send = SEND_SM_WAIT_ACK&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="60" y="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-59" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-13" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-24">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-60" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-13" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-27">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = REQUESTER_SEND_DATA&lt;div&gt;sm_send = SEND_SM_QUERY&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="60" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-15" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="130" x="170" y="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-58" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-16" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-13">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-93" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-16" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="T1AvDI3WMgtzQcPh274x-76">
+                    <mxGeometry relative="1" x="-0.0364" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="850" y="235"/>
+                            <mxPoint x="850" y="305"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：IPC_MSG_QUERY" vertex="1">
+                    <mxGeometry height="30" width="230" x="60" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="30" width="120" x="430" y="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="130" x="290" y="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-63" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-21" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-32">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-64" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-21" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-41">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = REQUESTER_SEND_DATA&lt;div&gt;sm_send = SEND_SM_GET_ACK&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="60" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-23" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_READY" vertex="1">
+                    <mxGeometry height="30" width="150" x="170" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="30" width="120" x="430" y="305" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-26" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="130" x="290" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-61" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-27" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-21">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-95" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-27" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="T1AvDI3WMgtzQcPh274x-78">
+                    <mxGeometry relative="1" x="-0.0225" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1000" y="425"/>
+                            <mxPoint x="1000" y="355"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-27" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：IPC_MSG_SEND" vertex="1">
+                    <mxGeometry height="30" width="230" x="60" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-66" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-29" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-44">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-67" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-29" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-35">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = REQUESTER_SEND_DATA&lt;div&gt;sm_send = SEND_SM_SEND_ADDR&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="60" y="655" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-31" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="150" x="160" y="555" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-32" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="30" width="120" x="430" y="495" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-34" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="130" x="290" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-39" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-35" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-38">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-69" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-35" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-10">
+                    <mxGeometry relative="1" x="0.027" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="30" y="830"/>
+                            <mxPoint x="30" y="440"/>
+                            <mxPoint x="30" y="55"/>
+                        </Array>
+                        <mxPoint x="20" y="410" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-35" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="s_ohead == s_otail" vertex="1">
+                    <mxGeometry height="80" width="175" x="87.5" y="790" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-37" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_GET" vertex="1">
+                    <mxGeometry height="30" width="150" x="160" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = REQUESTER_CONNECT&lt;div&gt;sm_send = SEND_SM_DONE&lt;/div&gt;&lt;div&gt;should_handle = 0&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="60" y="910" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-40" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Y" vertex="1">
+                    <mxGeometry height="30" width="30" x="170" y="875" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-65" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-41" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-29">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-97" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-41" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="T1AvDI3WMgtzQcPh274x-90">
+                    <mxGeometry relative="1" x="0.0525" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="630" y="605"/>
+                            <mxPoint x="630" y="545"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-41" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：s_ocache[s_ohead] 地址" vertex="1">
+                    <mxGeometry height="30" width="230" x="60" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-44" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="30" width="120" x="430" y="670" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-46" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="130" x="290" y="655" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-48" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="N" vertex="1">
+                    <mxGeometry height="30" width="30" x="50" y="805" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-70" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-49" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-53">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = PRINTER_CONNECT&lt;div&gt;should_handle = 0&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="1040" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-75" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-50" style="edgeStyle=none;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-73">
+                    <mxGeometry relative="1" x="0.0614" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1097.5" y="320"/>
+                            <mxPoint x="990" y="320"/>
+                            <mxPoint x="865" y="320"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-77" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-50" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-72">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-82" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-50" style="edgeStyle=none;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-74">
+                    <mxGeometry relative="1" x="-0.0125" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1212.5" y="340"/>
+                            <mxPoint x="1455" y="340"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-50" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = PRINTER_CONNECT&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="1040" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-52" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_EVENT_IRQ0" vertex="1">
+                    <mxGeometry height="30" width="150" x="1010" y="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-71" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-53" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-50">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-92" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-53" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#007FFF;" target="T1AvDI3WMgtzQcPh274x-15">
+                    <mxGeometry relative="1" x="-0.0184" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="330" y="175"/>
+                            <mxPoint x="330" y="195"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-53" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="230" x="1040" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-80" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-72" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-79">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-96" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-72" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#007FFF;" target="T1AvDI3WMgtzQcPh274x-31">
+                    <mxGeometry relative="1" x="0.0186" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1020" y="385"/>
+                            <mxPoint x="1020" y="450"/>
+                            <mxPoint x="610" y="450"/>
+                            <mxPoint x="610" y="570"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-72" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="230" x="1040" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-94" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-73" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#007FFF;" target="T1AvDI3WMgtzQcPh274x-23">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-73" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：IPC_MSG_READY" vertex="1">
+                    <mxGeometry height="30" width="230" x="750" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-74" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="30" width="230" x="1340" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-76" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_QUERY" vertex="1">
+                    <mxGeometry height="30" width="150" x="880" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-78" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_SEND" vertex="1">
+                    <mxGeometry height="30" width="150" x="1020" y="340" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-87" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-79" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-84">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-79" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = PRINTER_RECEIVE_DATA&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="1040" y="450" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-83" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="150" x="1240" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-88" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-84" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-85">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-84" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=11;" value="s_rec_queue.addr[s_rec_queue.size] = msg;" vertex="1">
+                    <mxGeometry height="50" width="230" x="1040" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-89" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-85" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="T1AvDI3WMgtzQcPh274x-86">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-85" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;" value="status = PRINTER_CONNECT&lt;div&gt;should_handle = 0&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="230" x="1040" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-98" edge="1" parent="1" source="T1AvDI3WMgtzQcPh274x-86" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeColor=#007FFF;" target="T1AvDI3WMgtzQcPh274x-37">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-86" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="发送：IPC_MSG_GET" vertex="1">
+                    <mxGeometry height="30" width="230" x="1040" y="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="T1AvDI3WMgtzQcPh274x-90" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 任意消息" vertex="1">
+                    <mxGeometry height="30" width="90" x="1060" y="530" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

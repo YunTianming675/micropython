@@ -56,6 +56,12 @@ void repl_thread_entry(void *pvParameters)
 	R_BSP_SecondaryCoreStart();
 	CONSOLE_Init();
 	waitConsoleConnect();
+	xTaskCreate(CONSOLE_Thread,
+				"CONSOLE_Thread",
+				CONSOLE_THREAD_STACK_SIZE,
+				NULL,
+				CONSOLE_THREAD_PRIORITY,
+				&g_console_thread_handle);
 
 soft_reset:
 	/* Must less than thread stack size, current: 0x2000 */

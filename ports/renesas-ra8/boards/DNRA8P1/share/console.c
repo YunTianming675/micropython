@@ -523,9 +523,9 @@ int _write(int fd, char *pBuffer, int size)
     	return -1;
     }
 
-    o = &s_ocache[s_otail];
-    CONSOLE_LockTake(RPMSG_LOCK_OUTPUT);
     __DMB();
+    CONSOLE_LockTake(RPMSG_LOCK_OUTPUT);
+    o = &s_ocache[s_otail];
 
     for (i = 0; i < repeat; i++) {
     	IO_LOCK_TAKE(o);
@@ -566,7 +566,8 @@ int _write(int fd, char *pBuffer, int size)
 
     CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
 
-    if (s_requester.sm_send == SEND_SM_DONE) {
+    /* Only allow new transmissions to be initiated when in a idle state. */
+    if (s_requester.status == REQUESTER_CONNECT) {
 		s_requester.status = REQUESTER_SEND_DATA;
 		s_requester.sm_send = SEND_SM_WAIT_ACK;
 		s_requester.should_handle = 1;
@@ -1221,6 +1222,16 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 		break;
 	}
 }
+
+/**
+ * @breif	Call this function in a thread when using RTOS.
+ * 			Or call it in main loop when in bare metal project.
+ * @detail	Handle the packets that were not transmitted because CPU1 was busy
+ * 			and handle receiving transmition.
+ * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
+ */
+void CONSOLE_Task(void)
+{}
 
 void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
 void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock)

@@ -1,0 +1,380 @@
+<mxfile host="65bd71144e">
+    <diagram id="lGm7-9JWcIrnq7x-ArMw" name="第 1 页">
+        <mxGraphModel dx="1785" dy="689" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-19" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-1" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-18">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=11;" value="status = REQUESTER_UNCONNECT&lt;div&gt;sm_connect = CONNECT_SM_WAIT_IRQ&lt;/div&gt;&lt;div&gt;should_handle = 0&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="80" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-21" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-2" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-16">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-25" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-2" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-24">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-33" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-2" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-32">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=11;" value="status = REQUESTER_UNCONNECT&lt;div&gt;sm_connect = CONNECT_SM_WAIT_ACK&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="80" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_EVENT_IRQ0" vertex="1">
+                    <mxGeometry height="30" width="150" x="200" y="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="60" width="60" x="480" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-20" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-18" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-35" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-18" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="1g9-sG5u8DvYshE3PxdN-34">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="240" x="80" y="185" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-22" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_EVENT_IRQ0" vertex="1">
+                    <mxGeometry height="30" width="150" x="320" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-28" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-24" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-27">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-76" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-24" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="1g9-sG5u8DvYshE3PxdN-47">
+                    <mxGeometry relative="1" x="-0.0847" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="600" y="365"/>
+                            <mxPoint x="600" y="500"/>
+                            <mxPoint x="700" y="500"/>
+                            <mxPoint x="950" y="500"/>
+                            <mxPoint x="950" y="403"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_GET_OCACHE" vertex="1">
+                    <mxGeometry height="30" width="240" x="80" y="350" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-26" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="150" x="200" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-30" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-27" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-29">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-36" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-27" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-35">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=11;" value="status = REQUESTER_UNCONNECT&lt;div&gt;sm_connect = CONNECT_SM_WAIT_OCACHE&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="80" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-29" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="60" width="60" x="480" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-31" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_EVENT_IRQ0" vertex="1">
+                    <mxGeometry height="30" width="150" x="325" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-32" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="240" x="-330" y="255" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-34" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="150" x="-86" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-2" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-35" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-77" edge="1" parent="1" source="GhlL-jc_GNnM5ifcpAQ9-35" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="1g9-sG5u8DvYshE3PxdN-54">
+                    <mxGeometry relative="1" x="-0.0256" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1260" y="535"/>
+                            <mxPoint x="1260" y="355"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-35" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_VALID_OCACHE" vertex="1">
+                    <mxGeometry height="30" width="240" x="80" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="GhlL-jc_GNnM5ifcpAQ9-37" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 任意消息&lt;div&gt;正常情况下是 s_ocache 地址&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="30" width="160" x="200" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-10" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-1" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-6">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-19" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-1" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-18">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-21" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-1" style="edgeStyle=none;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-3">
+                    <mxGeometry relative="1" x="0.0792" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="380" y="625"/>
+                            <mxPoint x="380" y="680"/>
+                            <mxPoint x="440" y="680"/>
+                            <mxPoint x="510" y="680"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-83" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-1" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-24">
+                    <mxGeometry relative="1" x="-0.0173" as="geometry">
+                        <Array as="points">
+                            <mxPoint y="610"/>
+                            <mxPoint y="490"/>
+                            <mxPoint y="365"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=10;" value="status = REQUESTER_UNCONNECT&lt;div&gt;sm_connect = CONNECT_SM_VALID_OCACHE&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="80" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-79" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-3" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="1g9-sG5u8DvYshE3PxdN-65">
+                    <mxGeometry relative="1" x="0.055" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="670" y="715"/>
+                            <mxPoint x="670" y="593"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：s_ocache 地址" vertex="1">
+                    <mxGeometry height="30" width="240" x="390" y="700" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="150" x="370" y="650" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-12" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-6" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-11">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200.16666666666697" y="740" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-81" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-6" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fillColor=#d5e8d4;strokeColor=#82b366;" target="1g9-sG5u8DvYshE3PxdN-44">
+                    <mxGeometry relative="1" x="0.0741" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="350" y="715"/>
+                            <mxPoint x="350" y="790"/>
+                            <mxPoint x="650" y="790"/>
+                            <mxPoint x="650" y="365"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_CONFIRM" vertex="1">
+                    <mxGeometry height="30" width="240" x="80" y="700" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-8" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_CONFIRM" vertex="1">
+                    <mxGeometry height="30" width="150" x="200" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=10;" value="status = REQUESTER_CONNECT&lt;div&gt;sm_connect = CONNECT_SM_DONE&lt;/div&gt;&lt;div&gt;should_handle = 0&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="80" y="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-15" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_ERROR" vertex="1">
+                    <mxGeometry height="30" width="150" x="-78" y="610" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="无操作" vertex="1">
+                    <mxGeometry height="60" width="60" x="480" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_EVENT_IRQ0" vertex="1">
+                    <mxGeometry height="30" width="150" x="328" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-29" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-22" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-28">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=11;" value="status = PRINTER_UNCONNECT&lt;div&gt;sm_connect = CONNECT_SM_WAIT_ACK&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="990" y="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-25" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-24" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="GhlL-jc_GNnM5ifcpAQ9-1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;fontSize=11;" value="CONSOLE_Init()" vertex="1">
+                    <mxGeometry height="20" width="240" x="80" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-27" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-26" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-22">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;fontSize=11;" value="CONSOLE_Init()" vertex="1">
+                    <mxGeometry height="20" width="240" x="990" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-30" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-28" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;fontColor=#000000;strokeColor=#007FFF;" target="GhlL-jc_GNnM5ifcpAQ9-4">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-33" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-28" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-32">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-40" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-28" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-39">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1420" y="155"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-28" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_GENERATE_EVENT_IRQ0" vertex="1">
+                    <mxGeometry height="30" width="240" x="990" y="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-37" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-32" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-36">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=11;" value="status = PRINTER_UNCONNECT&lt;div&gt;sm_connect = CONNECT_SM_GET_ACK&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="990" y="225" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-34" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="150" x="960" y="185" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-38" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-36" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeColor=#007FFF;" target="GhlL-jc_GNnM5ifcpAQ9-26">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-50" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-36" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-48">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-51" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-36" style="edgeStyle=none;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-45">
+                    <mxGeometry relative="1" x="0.0072" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1050" y="380"/>
+                            <mxPoint x="920" y="380"/>
+                            <mxPoint x="810" y="380"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-53" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-36" style="edgeStyle=none;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-52">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1170" y="370"/>
+                            <mxPoint x="1420" y="370"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-56" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-36" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-55">
+                    <mxGeometry relative="1" x="0.2625" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1590" y="325"/>
+                            <mxPoint x="1730" y="325"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-36" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="240" x="990" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-39" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_ERROR" vertex="1">
+                    <mxGeometry height="30" width="240" x="1300" y="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-41" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="150" x="1241" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-44" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_CONFIRM" vertex="1">
+                    <mxGeometry height="30" width="150" x="870" y="350" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-45" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=11;" value="status = PRINTER_CONNECT&lt;div&gt;sm_connect = CONNECT_SM_DONE&lt;/div&gt;&lt;div&gt;should_handle = 0&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="690" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-47" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_GET_OCACHE" vertex="1">
+                    <mxGeometry height="30" width="180" x="1080" y="388" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-59" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-48" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#007FFF;" target="GhlL-jc_GNnM5ifcpAQ9-37">
+                    <mxGeometry relative="1" x="-0.04" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1110" y="530"/>
+                            <mxPoint x="720" y="530"/>
+                            <mxPoint x="400" y="530"/>
+                            <mxPoint x="400" y="495"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-48" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：s_ocache 地址" vertex="1">
+                    <mxGeometry height="30" width="240" x="990" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-61" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-52" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-60">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-78" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-52" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#007FFF;" target="1g9-sG5u8DvYshE3PxdN-5">
+                    <mxGeometry relative="1" x="0.0171" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1280" y="450"/>
+                            <mxPoint x="1280" y="550"/>
+                            <mxPoint x="610" y="550"/>
+                            <mxPoint x="610" y="665"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-52" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_ACK" vertex="1">
+                    <mxGeometry height="30" width="240" x="1300" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-54" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 IPC_MSG_VALID_OCACHE" vertex="1">
+                    <mxGeometry height="30" width="214" x="1291.5" y="340" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-55" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_ERROR" vertex="1">
+                    <mxGeometry height="30" width="240" x="1610" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-57" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 其它消息" vertex="1">
+                    <mxGeometry height="30" width="150" x="1241" y="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-64" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-60" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-63">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-60" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=10;" value="status = PRINTER_UNCONNECT&lt;div&gt;sm_connect = CONNECT_SM_VALID_OCACHE&lt;/div&gt;&lt;div&gt;should_handle = 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="240" x="1300" y="510" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-71" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-63" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-69">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1730" y="645"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-72" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-63" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-66">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-63" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="msg == s_ocache 地址" vertex="1">
+                    <mxGeometry height="60" width="230" x="1305" y="615" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-65" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="收到 任意消息" vertex="1">
+                    <mxGeometry height="30" width="98" x="1330" y="578" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-75" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-66" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1420" y="800"/>
+                        </Array>
+                        <mxPoint x="1730.0000000000005" y="800" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-80" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-66" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#007FFF;" target="1g9-sG5u8DvYshE3PxdN-8">
+                    <mxGeometry relative="1" x="0.0059" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1240" y="745"/>
+                            <mxPoint x="420" y="745"/>
+                            <mxPoint x="370" y="745"/>
+                            <mxPoint x="370" y="675"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-66" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_CONFIRM" vertex="1">
+                    <mxGeometry height="30" width="240" x="1300" y="730" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-68" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Y" vertex="1">
+                    <mxGeometry height="30" width="39" x="1379" y="690" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-74" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-69" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="1g9-sG5u8DvYshE3PxdN-32">
+                    <mxGeometry relative="1" x="0.2002" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1730" y="840"/>
+                            <mxPoint x="1900" y="840"/>
+                            <mxPoint x="1900" y="255"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-82" edge="1" parent="1" source="1g9-sG5u8DvYshE3PxdN-69" style="edgeStyle=none;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;fillColor=#f8cecc;strokeColor=#b85450;" target="1g9-sG5u8DvYshE3PxdN-15">
+                    <mxGeometry relative="1" x="-0.0938" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1580" y="745"/>
+                            <mxPoint x="1580" y="860"/>
+                            <mxPoint x="770" y="860"/>
+                            <mxPoint x="-3" y="860"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-69" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fontSize=11;" value="发送：IPC_MSG_ERROR" vertex="1">
+                    <mxGeometry height="30" width="240" x="1610" y="730" as="geometry"/>
+                </mxCell>
+                <mxCell id="1g9-sG5u8DvYshE3PxdN-73" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="N" vertex="1">
+                    <mxGeometry height="30" width="39" x="1535" y="615" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

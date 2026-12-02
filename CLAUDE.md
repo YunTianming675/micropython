@@ -1,1 +1,1 @@
-D:/Projects/Renesas/micropython_self/AGENTS.md
+AGENTS.md
