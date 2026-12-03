@@ -97,8 +97,9 @@ static void usbWrite(void);
 #define IPC_MSG_QUERY			0xFFEE0006
 #define IPC_MSG_READY			0xFFEE0007
 #define IPC_MSG_RECEIVE			0xFFEE0008
-#define IPC_MSG_SEND			0xFFEE0009
-#define IPC_MSG_VALID_OCACHE	0xFFEE000A
+#define IPC_MSG_RESET			0xFFEE0009
+#define IPC_MSG_SEND			0xFFEE000A
+#define IPC_MSG_VALID_OCACHE	0xFFEE000B
 
 #define IO_LOCK_TAKE(io)		while (io->lock) { R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS); } io->lock = 1;
 #define IO_LOCK_GIVE(io)		io->lock = 0
@@ -1231,7 +1232,18 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
  * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
  */
 void CONSOLE_Task(void)
-{}
+{
+	if (s_requester.status != REQUESTER_CONNECT) {
+		return;
+	}
+
+	if (s_otail != s_ohead) {
+		s_requester.status = REQUESTER_SEND_DATA;
+		s_requester.sm_send = SEND_SM_WAIT_ACK;
+		s_requester.should_handle = 1;
+		R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
+	}
+}
 
 void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
 void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock)
@@ -1308,6 +1320,12 @@ static void smSendInIPCMsg(uint32_t msg)
 			}
 		}
 		else {
+			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
+			s_requester.status = REQUESTER_CONNECT;
+			s_requester.sm_send = SEND_SM_DONE;
+			s_requester.should_handle = 0;
+			/* Let printer set should_handle = 0 */
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
 		}
 		break;
 	case SEND_SM_QUERY:
@@ -1316,6 +1334,12 @@ static void smSendInIPCMsg(uint32_t msg)
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_SEND);
 		}
 		else {
+			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
+			s_requester.status = REQUESTER_CONNECT;
+			s_requester.sm_send = SEND_SM_DONE;
+			s_requester.should_handle = 0;
+			/* Let printer set should_handle = 0 */
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
 		}
 		break;
 	case SEND_SM_SEND_ADDR:
@@ -1331,6 +1355,14 @@ static void smSendInIPCMsg(uint32_t msg)
 			}
 		}
 		else {
+			/* TODO Not sure how to confirm what data the printer is receiving */
+			CONSOLE_LOGW("Error occur, data may uncorrect");
+			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
+			s_requester.status = REQUESTER_CONNECT;
+			s_requester.sm_send = SEND_SM_DONE;
+			s_requester.should_handle = 0;
+			/* Let printer set should_handle = 0 */
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
 		}
 		break;
 	case SEND_SM_WAIT_ACK:
@@ -1339,6 +1371,12 @@ static void smSendInIPCMsg(uint32_t msg)
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_QUERY);
 		}
 		else {
+			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
+			s_requester.status = REQUESTER_CONNECT;
+			s_requester.sm_send = SEND_SM_DONE;
+			s_requester.should_handle = 0;
+			/* Let printer set should_handle = 0 */
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
 		}
 		break;
 	default:
@@ -1395,8 +1433,8 @@ void CONSOLE_IPCIrqHandle(void)
 		R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_ACK);
 		break;
 	case PRINTER_RECEIVE_DATA:
-		break;
 	case PRINTER_SEND_DATA:
+		R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_BUSY);
 		break;
 	case PRINTER_UNCONNECT:
 		smConnectInIPCIrq();
@@ -1419,6 +1457,12 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 		switch (msg) {
 		case IPC_MSG_QUERY:
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_READY);
+			break;
+		case IPC_MSG_RESET:
+			/* In status PRINTER_CONNECT, printer won't send IPC_MSG_BUSY in any case
+			 * So normally printer won't receive a IPC_MSG_RESET */
+			CONSOLE_LOGW("Get IPC_MSG_RESET");
+			s_printer.should_handle = 0;
 			break;
 		case IPC_MSG_SEND:
 			s_printer.status = PRINTER_RECEIVE_DATA;
