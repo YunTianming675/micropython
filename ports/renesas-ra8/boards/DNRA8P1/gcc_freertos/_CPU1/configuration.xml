@@ -401,10 +401,10 @@
       <property id="module.driver.uart.rs485.de_negation_time" value="1"/>
       <property id="module.driver.uart.tei_synchronization_delay_cycles" value="0"/>
       <property id="module.driver.uart.callback" value="UART9_Callback"/>
-      <property id="module.driver.uart.rxi_ipl" value="board.icu.common.irq.priority12"/>
-      <property id="module.driver.uart.txi_ipl" value="board.icu.common.irq.priority12"/>
-      <property id="module.driver.uart.tei_ipl" value="board.icu.common.irq.priority12"/>
-      <property id="module.driver.uart.eri_ipl" value="board.icu.common.irq.priority12"/>
+      <property id="module.driver.uart.rxi_ipl" value="board.icu.common.irq.priority1"/>
+      <property id="module.driver.uart.txi_ipl" value="board.icu.common.irq.priority1"/>
+      <property id="module.driver.uart.tei_ipl" value="board.icu.common.irq.priority1"/>
+      <property id="module.driver.uart.eri_ipl" value="board.icu.common.irq.priority1"/>
     </module>
     <module id="module.driver.ipc_on_ipc.49116581">
       <property id="module.driver.ipc.name" value="g_ipc0"/>

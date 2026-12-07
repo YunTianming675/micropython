@@ -9,7 +9,7 @@ void CONSOLE_Thread(void *param)
 	(void)param;
 
 	while (1) {
-		CONSOLE_Task();
+		CONSOLE_Task(5);
 		vTaskDelay(1);
 	}
 }

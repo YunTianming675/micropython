@@ -170,6 +170,8 @@ struct ReceiveIndexQueue {
 	uint16_t size;
 };
 
+static char s_rcache[CONSOLE_CFG_RPMSG_R_CACHE];
+static uint16_t s_rcache_length;
 static uint16_t s_itail;
 static uint16_t s_ihead;
 static struct ReceiveIndexQueue s_rec_queue;
@@ -633,6 +635,8 @@ void CONSOLE_Init(void)
 	memset(&s_icache, 0, sizeof(s_icache));
 	memset(&s_ocache, 0, sizeof(s_ocache));
 	memset(&s_rec_queue, 0, sizeof(s_rec_queue));
+	memset(s_rcache, 0, CONSOLE_CFG_RPMSG_R_CACHE);
+	s_rcache_length = 0;
 	s_printer.status = PRINTER_UNCONNECT;
 	s_printer.sm_connect = CONNECT_SM_WAIT_ACK;
 	s_printer.sm_send = SEND_SM_DONE;
@@ -706,31 +710,33 @@ void CONSOLE_CFG_UART_CALLBACK(uart_callback_args_t *p_args)
             }
         }
 	#if CONSOLE_CFG_USE_RPMSG
-        bool notice = false;
         struct InputPackage *ip = &s_icache[s_itail];
 
-        ip->data[ip->length] = (char)p_args->data;
-        ip->length++;
-        if ((ip->length == (CONSOLE_CFG_RPMSG_R_SIZE - 1)) || (p_args->data == '\n')) {
-        	notice = true;
-        	ip->data[ip->length] = '\0';
-        	s_itail++;
-        	if (s_itail == CONSOLE_CFG_RPMSG_R_NUM) {
-        		s_itail = 0;
-        	}
-        	if (s_itail == s_ihead) {
-        		s_ihead++;
-        	}
-        	if (s_ihead == CONSOLE_CFG_RPMSG_R_NUM) {
-        		s_ihead = 0;
-        	}
-        }
-
-        if (notice && (s_printer.status == PRINTER_CONNECT)) {
-        	s_printer.should_handle = 1;
-        	s_printer.status = PRINTER_SEND_DATA;
-        	s_printer.sm_send = SEND_SM_WAIT_ACK;
-        	R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
+        switch (s_printer.status) {
+        case PRINTER_CONNECT:
+        case PRINTER_RECEIVE_DATA:
+        	if (s_rcache_length) {}
+        	IO_LOCK_TAKE(ip);
+			ip->data[ip->length] = (char)p_args->data;
+			ip->length++;
+			IO_LOCK_GIVE(ip);
+			if (ip->length == CONSOLE_CFG_RPMSG_R_SIZE) {
+				s_itail++;
+				if (s_itail == CONSOLE_CFG_RPMSG_R_NUM) {
+					s_itail = 0;
+				}
+				if (s_itail == s_ihead) {
+					s_ihead++;
+				}
+				if (s_ihead == CONSOLE_CFG_RPMSG_R_NUM) {
+					s_ihead = 0;
+				}
+			}
+        	break;
+        case PRINTER_SEND_DATA:
+        	break;
+        default:
+        	break;
         }
 	#endif
     }
@@ -1227,12 +1233,15 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 /**
  * @breif	Call this function in a thread when using RTOS.
  * 			Or call it in main loop when in bare metal project.
+ * @param	threshold Unused when used by requester
  * @detail	Handle the packets that were not transmitted because CPU1 was busy
  * 			and handle receiving transmition.
  * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
  */
-void CONSOLE_Task(void)
+void CONSOLE_Task(uint32_t threshold)
 {
+	(void)threshold;
+
 	if (s_requester.status != REQUESTER_CONNECT) {
 		return;
 	}
@@ -1496,12 +1505,24 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 	}
 }
 
-void CONSOLE_Task(void)
+/**
+ * @breif	Call this function in a thread when using RTOS.
+ * 			Or call it in main loop when in bare metal project.
+ * @param	threshold Unused when used by requester. For printer, inspection period
+ * @detail	Handle the packets that were not transmitted because CPU1 was busy
+ * 			and handle receiving transmition.
+ * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
+ */
+void CONSOLE_Task(uint32_t threshold)
 {
+	static uint32_t call_cnt = 0;
+
 	uint16_t i;
 	uint32_t u32i;
 
+	call_cnt++;
 	struct OutputPackage *op = NULL;
+	struct InputPackage *ip = NULL;
 
 	(void)u32i;
 
@@ -1530,6 +1551,12 @@ void CONSOLE_Task(void)
 		s_rec_queue.size = 0;
 		__enable_irq();
 	}
+
+	if (call_cnt < threshold) {
+		return;
+	}
+	call_cnt = 0;
+	ip = s_icache[s_itail];
 #if CONSOLE_CFG_USE_RTT
 	char c;
 
