@@ -138,6 +138,8 @@ enum StatusMachineSend {
 struct InputPackage {
 	uint32_t lock : 1;
 	uint32_t length : 31;
+	uint32_t head;
+	uint32_t tail;
 	char data[CONSOLE_CFG_RPMSG_R_SIZE];
 };
 
@@ -210,6 +212,7 @@ static uint16_t s_ohead;
 static struct ReceiveIndexQueue s_rec_queue;
 static struct Requester s_requester;
 static struct OutputPackage *s_ocache = NULL;
+static struct InputPackage *s_icache = NULL;
 
 #endif /* #if I_AM_PRINTER */
 
@@ -1076,11 +1079,14 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 
 int CONSOLE_HasData(void)
 {
-	if (s_requester.status != REQUESTER_CONNECT) {
+	if (s_requester.status != REQUESTER_UNCONNECT) {
+		return 0;
+	}
+	if (s_icache == NULL) {
 		return 0;
 	}
 
-	return s_rec_queue.size ? 1 : 0;
+	return s_icache->length ? 1 : 0;
 }
 
 void CONSOLE_Init(void)
@@ -1105,57 +1111,66 @@ bool CONSOLE_IsConnect(void)
 
 unsigned CONSOLE_Read(void* buffer, unsigned size)
 {
-	uint16_t i;
+	uint32_t t;
 
-	uint8_t *p8 = (uint8_t *)buffer;
+	char *p_data = (char *)buffer;
 	uint32_t actual_num = 0;
-	struct InputPackage *ip = NULL;
 
 	if (s_requester.status == REQUESTER_UNCONNECT) {
 		return 0;
 	}
-
+	if (s_icache == NULL) {
+		return 0;
+	}
 	if ((buffer == NULL) || (size == 0)) {
 		return 0;
 	}
-
-	if (s_rec_queue.size == 0) {
+	if (s_icache->length == 0) {
 		return 0;
 	}
 
-	while (s_requester.status == REQUESTER_RECEIVE_DATA) {
-		R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS);
+	/* Printer is operating s_icache, return, don't block */
+	if (s_icache->lock) {
+		return 0;
 	}
 
 	CONSOLE_LockTake(RPMSG_LOCK_INPUT);
-	ip = (struct InputPackage *)s_rec_queue.addr[0];
-	IO_LOCK_TAKE(ip);
-	while (size) {
-		if (size >= ip->length) {
-			memcpy(p8, ip->data, ip->length);
-			ip->length = 0;
-			size -= ip->length;
-			actual_num += ip->length;
+	IO_LOCK_TAKE(s_icache);
 
-			s_rec_queue.size--;
-			for (i = 0; i < s_rec_queue.size; i++) {
-				s_rec_queue.addr[i] = s_rec_queue.addr[i+1];
-			}
-			if (s_rec_queue.size == 0) {
-				size = 0;
-			}
+	if (s_icache->length < size) {
+		actual_num = s_icache->length;
+		if ((s_icache->head + s_icache->length) < CONSOLE_CFG_RPMSG_R_SIZE) {
+			memcpy(p_data, &s_icache[s_icache->head], s_icache->length);
 		}
 		else {
-			memcpy(p8, ip->data, size);
-			__DSB();
-			memcpy(ip->data, &ip->data[size], ip->length - size);
-			ip->length -= size;
-
-			actual_num += size;
-			size = 0;
+			t = CONSOLE_CFG_RPMSG_R_SIZE - s_icache->head;
+			memcpy(p_data, &s_icache->data[s_icache->head], t);
+			p_data = &p_data[t];
+			memcpy(p_data, s_icache->data, s_icache->length - t);
+		}
+		s_icache->head = 0;
+		s_icache->tail = 0;
+		s_icache->length = 0;
+	}
+	else {
+		actual_num = size;
+		if ((s_icache->head + size) < CONSOLE_CFG_RPMSG_R_SIZE) {
+			memcpy(p_data, &s_icache->data[s_icache->head], size);
+			s_icache->head += size;
+			s_icache->length -= size;
+		}
+		else {
+			t = CONSOLE_CFG_RPMSG_R_SIZE - s_icache->head;
+			memcpy(p_data, &s_icache->data[s_icache->head], t);
+			/* Remain bytes */
+			t = size - t;
+			memcpy(p_data, &s_icache->data, t);
+			s_icache->head = t;
+			s_icache->length -= size;
 		}
 	}
-	IO_LOCK_GIVE(ip);
+
+	IO_LOCK_GIVE(s_icache);
 	CONSOLE_LockGive(RPMSG_LOCK_INPUT);
 
 	return actual_num;
@@ -1233,15 +1248,12 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 /**
  * @breif	Call this function in a thread when using RTOS.
  * 			Or call it in main loop when in bare metal project.
- * @param	threshold Unused when used by requester
  * @detail	Handle the packets that were not transmitted because CPU1 was busy
  * 			and handle receiving transmition.
  * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
  */
-void CONSOLE_Task(uint32_t threshold)
+void CONSOLE_Task(void)
 {
-	(void)threshold;
-
 	if (s_requester.status != REQUESTER_CONNECT) {
 		return;
 	}
@@ -1508,12 +1520,11 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 /**
  * @breif	Call this function in a thread when using RTOS.
  * 			Or call it in main loop when in bare metal project.
- * @param	threshold Unused when used by requester. For printer, inspection period
  * @detail	Handle the packets that were not transmitted because CPU1 was busy
  * 			and handle receiving transmition.
  * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
  */
-void CONSOLE_Task(uint32_t threshold)
+void CONSOLE_Task(void)
 {
 	static uint32_t call_cnt = 0;
 
@@ -1522,7 +1533,6 @@ void CONSOLE_Task(uint32_t threshold)
 
 	call_cnt++;
 	struct OutputPackage *op = NULL;
-	struct InputPackage *ip = NULL;
 
 	(void)u32i;
 
@@ -1551,12 +1561,6 @@ void CONSOLE_Task(uint32_t threshold)
 		s_rec_queue.size = 0;
 		__enable_irq();
 	}
-
-	if (call_cnt < threshold) {
-		return;
-	}
-	call_cnt = 0;
-	ip = s_icache[s_itail];
 #if CONSOLE_CFG_USE_RTT
 	char c;
 

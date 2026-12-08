@@ -38,7 +38,7 @@ void main_thread_entry(void *pvParameters)
 	printf("FSP Version: %s\r\n", FSP_VERSION_STRING);
 
 	while (1) {
-		CONSOLE_Task(5);
+		CONSOLE_Task();
 		vTaskDelay(1);
 	}
 }

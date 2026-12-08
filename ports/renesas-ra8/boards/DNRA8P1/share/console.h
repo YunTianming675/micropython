@@ -74,7 +74,7 @@
 #define CONSOLE_CFG_IPC_EVENT		IPC_GENERATE_EVENT_IRQ0
 #define CONSOLE_CFG_RPMSG_W_SIZE	128
 #define CONSOLE_CFG_RPMSG_W_NUM		32
-#define CONSOLE_CFG_RPMSG_R_CACHE	1024 /* When sending to requester, cache UART received */
+#define CONSOLE_CFG_RPMSG_R_CACHE	1024
 #define CONSOLE_CFG_RPMSG_R_SIZE	CONSOLE_CFG_RX_BUF_SIZE
 #define CONSOLE_CFG_RPMSG_R_NUM		4
 #endif
@@ -112,7 +112,7 @@ bool CONSOLE_IsConnect(void);
 /* Three extra function is need when using RPMSG, put them in IPC IRQ function */
 void CONSOLE_IPCIrqHandle(void);
 void CONSOLE_IPCMsgHandle(uint32_t msg);
-void CONSOLE_Task(uint32_t threshold);
+void CONSOLE_Task(void);
 
 typedef enum {
 	RPMSG_LOCK_INPUT,
