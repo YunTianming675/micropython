@@ -4,8 +4,13 @@
 
 #include "console.h"
 #include "hal_data.h"
+
 #ifndef CONSOLE_RX_BUF_SECTION
 #define CONSOLE_RX_BUF_SECTION	".ram_noinit_nocache"
+#endif
+
+#ifndef CONSOLE_ICACHE_SECTION
+#define CONSOLE_ICACHE_SECTION	".stcm_noinit"
 #endif
 
 /* If using __CONSOLE_DEBUG, you must implement output stream by yourself.
@@ -93,13 +98,15 @@ static void usbWrite(void);
 #define IPC_MSG_CONFIRM			0xFFEE0002
 #define IPC_MSG_ERROR			0xFFEE0003
 #define IPC_MSG_GET				0xFFEE0004
-#define IPC_MSG_GET_OCACHE		0xFFEE0005
-#define IPC_MSG_QUERY			0xFFEE0006
-#define IPC_MSG_READY			0xFFEE0007
-#define IPC_MSG_RECEIVE			0xFFEE0008
-#define IPC_MSG_RESET			0xFFEE0009
-#define IPC_MSG_SEND			0xFFEE000A
-#define IPC_MSG_VALID_OCACHE	0xFFEE000B
+#define IPC_MSG_GET_ICACHE		0xFFEE0005
+#define IPC_MSG_GET_OCACHE		0xFFEE0006
+#define IPC_MSG_QUERY			0xFFEE0007
+#define IPC_MSG_READY			0xFFEE0008
+#define IPC_MSG_RECEIVE			0xFFEE0009
+#define IPC_MSG_RESET			0xFFEE000A
+#define IPC_MSG_SEND			0xFFEE000B
+#define IPC_MSG_VALID_ICACHE	0xFFEE000C
+#define IPC_MSG_VALID_OCACHE	0xFFEE000D
 
 #define IO_LOCK_TAKE(io)		while (io->lock) { R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS); } io->lock = 1;
 #define IO_LOCK_GIVE(io)		io->lock = 0
@@ -121,8 +128,10 @@ enum RequesterStatus {
 enum StatusMachineConnect {
 	CONNECT_SM_DONE,
 	CONNECT_SM_GET_ACK,
+	CONNECT_SM_VALID_ICACHE,
 	CONNECT_SM_VALID_OCACHE,
 	CONNECT_SM_WAIT_ACK,
+	CONNECT_SM_WAIT_ICACHE,
 	CONNECT_SM_WAIT_OCACHE,
 	CONNECT_SM_WAIT_IRQ
 };
@@ -188,7 +197,7 @@ static struct OutputPackage s_ocache[CONSOLE_CFG_RPMSG_W_NUM] __attribute__((sec
 #else
 /* CPU1 want to send its stcm address to CPU0, it must be added with this offset so that CPU0 can access */
 #define TCM_OFFSET	0x0A010000
-static struct InputPackage s_icache[CONSOLE_CFG_RPMSG_R_NUM] __attribute__((section(".stcm_noinit")));
+static struct InputPackage s_icache[CONSOLE_CFG_RPMSG_R_NUM] __attribute__((section(CONSOLE_ICACHE_SECTION)));
 static struct OutputPackage s_ocache[CONSOLE_CFG_RPMSG_W_NUM] __attribute__((section(".stcm_noinit")));
 #endif
 
@@ -713,34 +722,30 @@ void CONSOLE_CFG_UART_CALLBACK(uart_callback_args_t *p_args)
             }
         }
 	#if CONSOLE_CFG_USE_RPMSG
-        struct InputPackage *ip = &s_icache[s_itail];
+        int i;
 
-        switch (s_printer.status) {
-        case PRINTER_CONNECT:
-        case PRINTER_RECEIVE_DATA:
-        	if (s_rcache_length) {}
-        	IO_LOCK_TAKE(ip);
-			ip->data[ip->length] = (char)p_args->data;
-			ip->length++;
-			IO_LOCK_GIVE(ip);
-			if (ip->length == CONSOLE_CFG_RPMSG_R_SIZE) {
-				s_itail++;
-				if (s_itail == CONSOLE_CFG_RPMSG_R_NUM) {
-					s_itail = 0;
-				}
-				if (s_itail == s_ihead) {
-					s_ihead++;
-				}
-				if (s_ihead == CONSOLE_CFG_RPMSG_R_NUM) {
-					s_ihead = 0;
-				}
-			}
-        	break;
-        case PRINTER_SEND_DATA:
-        	break;
-        default:
-        	break;
+        struct InputPackage *ip = &s_icache[0];
+
+        if (ip->lock || (ip->length == CONSOLE_CFG_RPMSG_R_SIZE)) {
+        	for (i = 0; i < (CONSOLE_CFG_RPMSG_R_NUM - 1); i++) {
+        		ip = &s_icache[i];
+        		if ((ip->lock == 0) && (ip->length < CONSOLE_CFG_RPMSG_R_SIZE)) {
+        			break;
+        		}
+        		ip = NULL;
+        	}
+        	if (ip == NULL) {
+        		CONSOLE_LOGW("No cache can be written");
+        		return;
+        	}
         }
+        IO_LOCK_TAKE(ip);
+		if (ip->tail >= CONSOLE_CFG_RPMSG_R_SIZE) {
+			ip->tail = 0;
+		}
+		ip->data[ip->tail] = (char)p_args->data;
+		ip->length++;
+		IO_LOCK_GIVE(ip);
 	#endif
     }
 }
@@ -1287,17 +1292,35 @@ static void smConnectInIPCMsg(uint32_t msg)
 	switch (s_requester.sm_connect) {
 	case CONNECT_SM_DONE:
 		break;
+	case CONNECT_SM_VALID_ICACHE:
+		switch (msg) {
+		case IPC_MSG_ACK:
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, (uint32_t)s_icache);
+			break;
+		case IPC_MSG_CONFIRM:
+			s_requester.should_handle = 0;
+			s_requester.sm_connect = CONNECT_SM_DONE;
+			s_requester.status = REQUESTER_CONNECT;
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_CONFIRM);
+			CONSOLE_LOGD("ICache confirm, connected");
+			break;
+		case IPC_MSG_ERROR:
+			s_requester.sm_connect = CONNECT_SM_WAIT_ICACHE;
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_GET_ICACHE);
+			break;
+		default:
+			break;
+		}
+		break;
 	case CONNECT_SM_VALID_OCACHE:
 		switch (msg) {
 		case IPC_MSG_ACK:
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, (uint32_t)s_ocache);
 			break;
 		case IPC_MSG_CONFIRM:
-			s_requester.status = REQUESTER_CONNECT;
-			s_requester.sm_connect = CONNECT_SM_DONE;
-			s_requester.should_handle = 0;
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_CONFIRM);
-			CONSOLE_LOGD("Connect to printer");
+			CONSOLE_LOGD("OCache confirm");
+			s_requester.sm_connect = CONNECT_SM_WAIT_ICACHE;
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_GET_ICACHE);
 			break;
 		case IPC_MSG_ERROR:
 			s_requester.sm_connect = CONNECT_SM_WAIT_OCACHE;
@@ -1315,6 +1338,11 @@ static void smConnectInIPCMsg(uint32_t msg)
 		else {
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_ACK);
 		}
+		break;
+	case CONNECT_SM_WAIT_ICACHE:
+		s_icache = (struct InputPackage *)msg;
+		s_requester.sm_connect = CONNECT_SM_VALID_ICACHE;
+		R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_VALID_ICACHE);
 		break;
 	case CONNECT_SM_WAIT_OCACHE:
 		s_ocache = (struct OutputPackage *)msg;
@@ -1530,9 +1558,12 @@ void CONSOLE_Task(void)
 
 	uint16_t i;
 	uint32_t u32i;
+	uint32_t ip0_free;
 
 	call_cnt++;
 	struct OutputPackage *op = NULL;
+	struct InputPackage *ip = NULL;
+	struct InputPackage *ip0 = &s_icache[0];
 
 	(void)u32i;
 
@@ -1541,11 +1572,9 @@ void CONSOLE_Task(void)
 	}
 
 	if (s_rec_queue.size) {
-		__disable_irq();
 		for (i = 0; i < s_rec_queue.size; i++) {
 			op = (struct OutputPackage *)s_rec_queue.addr[i];
 			IO_LOCK_TAKE(op);
-			__DMB();
 		#if defined(__ARMCOMPILER_VERSION)
 			for (u32i = 0; u32i < op->length; u32i++) {
 				__fputc(op->data[u32i], NULL);
@@ -1555,12 +1584,26 @@ void CONSOLE_Task(void)
 			_write(0, op->data, op->length);
 		#endif
 			memset(op, 0, sizeof(struct OutputPackage));
-			__DMB();
 			IO_LOCK_GIVE(op);
 		}
 		s_rec_queue.size = 0;
-		__enable_irq();
 	}
+
+	if (ip0->lock) {
+		return;
+	}
+	IO_LOCK_TAKE(ip0);
+	for (i = 1; i < CONSOLE_CFG_RPMSG_R_NUM; i++) {
+		ip = &s_icache[i];
+		IO_LOCK_TAKE(ip);
+		if (ip->length) {
+			ip0_free = CONSOLE_CFG_RPMSG_R_SIZE - ip0->length;
+			u32i = CONSOLE_CFG_RPMSG_R_SIZE - ip0->tail;
+			if (u32i < ip->length) {}
+		}
+		IO_LOCK_GIVE(ip);
+	}
+	IO_LOCK_GIVE(ip0);
 #if CONSOLE_CFG_USE_RTT
 	char c;
 
@@ -1619,6 +1662,7 @@ static void smConnectInIPCIrq(void)
 
 static void smConnectInIPCMsg(uint32_t msg)
 {
+	uint32_t icache_addr;
 	uint32_t ocache_addr;
 
 	switch (s_printer.sm_connect) {
@@ -1632,9 +1676,20 @@ static void smConnectInIPCMsg(uint32_t msg)
 			s_printer.should_handle = 0;
 			CONSOLE_LOGD("Connect to requester");
 			break;
+		case IPC_MSG_GET_ICACHE:
+			icache_addr = (uint32_t)&s_icache[0];
+			if ((icache_addr >= 0x20000000) && (icache_addr < 0x20010000)) {
+				icache_addr += TCM_OFFSET;
+			}
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, icache_addr);
+			break;
 		case IPC_MSG_GET_OCACHE:
 			ocache_addr = (uint32_t)&s_ocache + TCM_OFFSET;
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, ocache_addr);
+			break;
+		case IPC_MSG_VALID_ICACHE:
+			s_printer.sm_connect = CONNECT_SM_VALID_ICACHE;
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_ACK);
 			break;
 		case IPC_MSG_VALID_OCACHE:
 			s_printer.sm_connect = CONNECT_SM_VALID_OCACHE;
@@ -1643,6 +1698,19 @@ static void smConnectInIPCMsg(uint32_t msg)
 		default:
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_ERROR);
 			break;
+		}
+		break;
+	case CONNECT_SM_VALID_ICACHE:
+		s_printer.sm_connect = CONNECT_SM_GET_ACK;
+		icache_addr = (uint32_t)&s_icache[0];
+		if ((icache_addr >= 0x20000000) && (icache_addr < 0x20010000)) {
+			icache_addr += TCM_OFFSET;
+		}
+		if (msg == icache_addr) {
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_CONFIRM);
+		}
+		else {
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_ERROR);
 		}
 		break;
 	case CONNECT_SM_VALID_OCACHE:
@@ -1681,8 +1749,6 @@ static void smSendInIPCMsg(uint32_t msg)
 			s_printer.should_handle = 0;
 			s_printer.status = PRINTER_CONNECT;
 			s_printer.sm_send = SEND_SM_DONE;
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, (uint32_t)&s_icache[s_ihead] + TCM_OFFSET);
-
 			s_ihead++;
 			if (s_ihead == CONSOLE_CFG_RPMSG_R_NUM) {
 				s_ihead = 0;
