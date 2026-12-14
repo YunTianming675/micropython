@@ -145,8 +145,8 @@ enum StatusMachineSend {
 };
 
 struct InputPackage {
-	uint32_t lock : 1;
-	uint32_t length : 31;
+	uint32_t lock;
+	uint32_t length;
 	uint32_t head;
 	uint32_t tail;
 	char data[CONSOLE_CFG_RPMSG_R_SIZE];
@@ -183,7 +183,6 @@ struct ReceiveIndexQueue {
 
 static char s_rcache[CONSOLE_CFG_RPMSG_R_CACHE];
 static uint16_t s_rcache_length;
-static uint16_t s_itail;
 static uint16_t s_ihead;
 static struct ReceiveIndexQueue s_rec_queue;
 static struct Printer s_printer;
@@ -1551,6 +1550,11 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
  * @detail	Handle the packets that were not transmitted because CPU1 was busy
  * 			and handle receiving transmition.
  * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
+ * @detail	About the replication logic for input packages.
+ * 			- Requester can only operate s_icache[0], s_icache[1] - s_icache[CONSOLE_CFG_RPMSG_R_SIZE]
+ * 			  used to cache new inputs when s_icache[0] is occupied by requester
+ * 			- As long as s_icache[0] has free space, copy into s_icache[0] first
+ * 			- When there is no free space in s_icache[0], copy and compact forward in order
  */
 void CONSOLE_Task(void)
 {
@@ -1558,11 +1562,14 @@ void CONSOLE_Task(void)
 
 	uint16_t i;
 	uint32_t u32i;
+	uint32_t ip_free;
 	uint32_t ip0_free;
+	uint32_t bytes_tail_to_end;
 
 	call_cnt++;
 	struct OutputPackage *op = NULL;
 	struct InputPackage *ip = NULL;
+	struct InputPackage *ip_previous = NULL;
 	struct InputPackage *ip0 = &s_icache[0];
 
 	(void)u32i;
@@ -1577,9 +1584,12 @@ void CONSOLE_Task(void)
 			IO_LOCK_TAKE(op);
 		#if defined(__ARMCOMPILER_VERSION)
 			for (u32i = 0; u32i < op->length; u32i++) {
-				__fputc(op->data[u32i], NULL);
+				fputc(op->data[u32i], NULL);
 			}
 		#elif defined(__clang_version__)
+			for (u32i = 0; u32i < op->length; u32i++) {
+				__fputc(op->data[u32i], NULL);
+			}
 		#else
 			_write(0, op->data, op->length);
 		#endif
@@ -1593,15 +1603,124 @@ void CONSOLE_Task(void)
 		return;
 	}
 	IO_LOCK_TAKE(ip0);
+	ip0_free = CONSOLE_CFG_RPMSG_R_SIZE - ip0->length;
 	for (i = 1; i < CONSOLE_CFG_RPMSG_R_NUM; i++) {
 		ip = &s_icache[i];
 		IO_LOCK_TAKE(ip);
-		if (ip->length) {
-			ip0_free = CONSOLE_CFG_RPMSG_R_SIZE - ip0->length;
-			u32i = CONSOLE_CFG_RPMSG_R_SIZE - ip0->tail;
-			if (u32i < ip->length) {}
+		if (ip->length == 0) {
+			IO_LOCK_GIVE(ip);
+			continue;
 		}
-		IO_LOCK_GIVE(ip);
+
+		if (ip0_free) {
+			bytes_tail_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip0->tail;
+			if (ip->length < bytes_tail_to_end) {
+				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], ip->length);
+				ip0->tail += ip->length;
+				ip0->length += ip->length;
+				ip0_free = CONSOLE_CFG_RPMSG_R_SIZE - ip0->length;
+				ip->head = 0;
+				ip->tail = 0;
+				ip->length = 0;
+			}
+			else {
+				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], bytes_tail_to_end);
+				ip0->tail = 0;
+				ip0->length += bytes_tail_to_end;
+				ip0_free -= bytes_tail_to_end;
+				ip->head += bytes_tail_to_end;
+				ip->length -= bytes_tail_to_end;
+				/* Write remaining bytes */
+				if (ip->length < ip0_free) {
+					memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], ip->length);
+					ip0->tail += ip->length;
+					ip0->length += ip->length;
+					ip0_free -= ip->length;
+					ip->head = 0;
+					ip->tail = 0;
+					ip->length = 0;
+				}
+				else {
+					memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], ip0_free);
+					ip0->tail += ip0_free;
+					ip0->length += ip0_free;
+					if (ip0->length != CONSOLE_CFG_RPMSG_R_SIZE) {
+						CONSOLE_LOGW("ip0->length != CONSOLE_CFG_RPMSG_R_SIZE");
+						CONSOLE_LOGD("\r\nip0->head = %" PRIu32
+									 "\r\nip0->tail = %" PRIu32
+									 "\r\nip0->length = %" PRIu32,
+									 ip0->head, ip0->tail, ip0->length);
+					}
+					ip->head += ip0_free;
+					ip->length -= ip0_free;
+					if (ip->length > CONSOLE_CFG_RPMSG_R_SIZE) {
+						ip->head = 0;
+						ip->tail = 0;
+						ip->length = 0;
+						CONSOLE_LOGE("ip%" PRIu32 "->length > CONSOLE_CFG_RPMSG_R_SIZE", i);
+						CONSOLE_LOGD("\r\nip->head = %" PRIu32
+									 "\r\nip->tail = %" PRIu32
+									 "\r\nip->length = %" PRIu32
+									 "\r\nip0_free = %" PRIu32,
+									 ip->head, ip->tail, ip->length, ip0_free);
+					}
+					ip0_free = 0;
+				}
+			}
+		}
+		else {
+			if ((i - 1) == 0) {
+				IO_LOCK_GIVE(ip);
+				continue;
+			}
+			ip_previous = &s_icache[i - 1];
+			ip_free = CONSOLE_CFG_RPMSG_R_SIZE - ip_previous->length;
+			if (ip_free == 0) {
+				IO_LOCK_GIVE(ip);
+				continue;
+			}
+			if (ip_previous->lock) {
+				/* Try again, UART interrupt will not take long time */
+				i--;
+				continue;
+			}
+			IO_LOCK_TAKE(ip_previous);
+			bytes_tail_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip_previous->tail;
+			if (ip->length < bytes_tail_to_end) {
+				memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], ip->length);
+				ip_previous->tail += ip->length;
+				ip_previous->length += ip->length;
+				ip->head = 0;
+				ip->tail = 0;
+				ip->length = 0;
+			}
+			else {
+				memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], bytes_tail_to_end);
+				ip_previous->tail = 0;
+				ip_previous->length += bytes_tail_to_end;
+				ip_free -= bytes_tail_to_end;
+				ip->head += bytes_tail_to_end;
+				ip->length -= bytes_tail_to_end;
+				/* Write remaining bytes */
+				if (ip->length < ip_free) {
+					memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], ip->length);
+					ip_previous->tail += ip->length;
+					ip_previous->length += ip->length;
+					ip->head = 0;
+					ip->tail = 0;
+					ip->length = 0;
+				}
+				else {
+					memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], ip_free);
+					ip_previous->tail += ip_free;
+					ip_previous->length += ip_free;
+					ip->head += ip_free;
+					ip->length -= ip_free;
+				}
+			}
+			IO_LOCK_GIVE(ip_previous);
+		}
+	IO_LOCK_GIVE(ip);
 	}
 	IO_LOCK_GIVE(ip0);
 #if CONSOLE_CFG_USE_RTT
