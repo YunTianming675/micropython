@@ -93,6 +93,7 @@
 									<listOptionValue builtIn="false" value="_RA_CORE=CPU1"/>
 									<listOptionValue builtIn="false" value="_RA_PRIMARY_CORE=CPU0"/>
 									<listOptionValue builtIn="false" value="_RA_ORDINAL=2"/>
+									<listOptionValue builtIn="false" value="__CONSOLE_DEBUG=1"/>
 									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_UART=1"/>
 									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_RPMSG=1"/>
 									<listOptionValue builtIn="false" value="LOG_CFG_HAS_STDIO=0"/>
