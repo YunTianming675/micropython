@@ -110,6 +110,7 @@ static void usbWrite(void);
 
 #define IO_LOCK_TAKE(io)		while (io->lock) { R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS); } io->lock = 1;
 #define IO_LOCK_GIVE(io)		io->lock = 0
+#define IO_RESET(io)			if (io->length == 0) { io->head = 0; io->tail = 0; }
 #define IO_ASSERT_HEAD(io)		if (io->head == CONSOLE_CFG_RPMSG_R_SIZE) { 				\
 									io->head = 0;											\
 								}															\
@@ -248,8 +249,8 @@ static struct InputPackage *s_icache = NULL;
 
 #endif /* #if I_AM_PRINTER */
 
-static void copyToIP0(uint16_t index, uint32_t ip0_free);
-static void copyToPreviousIP(uint16_t index, bool *should_retry);
+static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src);
+static void getAvaliableCopyLength(struct InputPackage *ip_dest, struct InputPackage *ip_src, uint32_t *acl);
 static void smConnectInIPCMsg(uint32_t msg);
 static void smSendInIPCMsg(uint32_t msg);
 
@@ -1587,14 +1588,16 @@ void CONSOLE_Task(void)
 	uint16_t i;
 	uint32_t ip0_free;
 
-	bool should_retry = false;
 	struct OutputPackage *op = NULL;
+	struct InputPackage *ip_current = NULL;
+	struct InputPackage *ip_previous = NULL;
 	struct InputPackage *ip0 = &s_icache[0];
 
 	if ((s_printer.status == PRINTER_RECEIVE_DATA) || (s_printer.status == PRINTER_UNCONNECT)) {
 		return;
 	}
 
+	/* Handle output */
 	if (s_rec_queue.size) {
 		for (i = 0; i < s_rec_queue.size; i++) {
 			op = (struct OutputPackage *)s_rec_queue.addr[i];
@@ -1616,23 +1619,49 @@ void CONSOLE_Task(void)
 		s_rec_queue.size = 0;
 	}
 
-	if (ip0->lock) {
-		return;
-	}
-	IO_LOCK_TAKE(ip0);
+	/* Handle input */
 	for (i = 1; i < CONSOLE_CFG_RPMSG_R_NUM; i++) {
+		ip_current = &s_icache[i];
+		ip_previous = &s_icache[i - 1];
+		if (ip0->lock) {
+			i--;
+			continue;
+		}
+		CONSOLE_LockTake(RPMSG_LOCK_INPUT);
+		IO_LOCK_TAKE(ip0);
+		CONSOLE_LockGive(RPMSG_LOCK_INPUT);
 		ip0_free = CONSOLE_CFG_RPMSG_R_SIZE - ip0->length;
 		if (ip0_free) {
-			copyToIP0(i, ip0_free);
+			if (ip_current->lock) {
+				i--;
+				IO_LOCK_GIVE(ip0);
+				continue;
+			}
+			CONSOLE_LockTake(RPMSG_LOCK_INPUT);
+			IO_LOCK_TAKE(ip_current);
+			CONSOLE_LockGive(RPMSG_LOCK_INPUT);
+			copyToIP(ip0, ip_current);
+			IO_LOCK_GIVE(ip_current);
+			IO_LOCK_GIVE(ip0);
 		}
 		else {
-			copyToPreviousIP(i, &should_retry);
-			if (should_retry) {
-				i--;
+			IO_LOCK_GIVE(ip0);
+			if (i == 1) {
+				continue;
 			}
+			if (ip_current->lock || ip_previous->lock) {
+				i--;
+				continue;
+			}
+			CONSOLE_LockTake(RPMSG_LOCK_INPUT);
+			IO_LOCK_TAKE(ip_current);
+			IO_LOCK_TAKE(ip_previous);
+			CONSOLE_LockGive(RPMSG_LOCK_INPUT);
+			copyToIP(ip_previous, ip_current);
+			IO_LOCK_GIVE(ip_previous);
+			IO_LOCK_GIVE(ip_current);
 		}
 	}
-	IO_LOCK_GIVE(ip0);
 #if CONSOLE_CFG_USE_RTT
 	char c;
 
@@ -1672,242 +1701,166 @@ void CONSOLE_Task(void)
 #endif
 }
 
-static void copyToIP0(uint16_t index, uint32_t ip0_free)
+void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
+void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock)
 {
-	uint32_t bytes_tail_to_end;
-	uint32_t bytes_head_to_end;
+	(void)elock;
 
-	struct InputPackage *ip = &s_icache[index];
-	struct InputPackage *ip0 = &s_icache[0];
+	__enable_irq();
+}
 
-	bytes_tail_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip0->tail;
-	bytes_head_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip->head;
-	if (ip->length < ip0_free) {
-		if (ip->length < bytes_tail_to_end) {
-			if (ip->length < bytes_head_to_end) {
-				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], ip->length);
-				ip0->tail += ip->length;
-				ip0->length += ip->length;
-			}
-			else {
-				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], bytes_head_to_end);
-				ip0->tail += bytes_head_to_end;
-				ip0->length += bytes_head_to_end;
-				ip->length -= bytes_head_to_end;
-				if (ip->length) {
-					memcpy(&ip0->data[ip0->tail], ip->data, ip->length);
-					ip0->tail += ip->length;
-					ip0->length += ip->length;
-				}
-			}
+void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
+void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock)
+{
+	(void)elock;
+
+	__disable_irq();
+}
+
+static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src)
+{
+	uint32_t avaliable_copy_length;
+
+	uint32_t bytes_head_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip_src->head;
+	uint32_t bytes_tail_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip_dest->tail;
+
+	getAvaliableCopyLength(ip_dest, ip_src, &avaliable_copy_length);
+	if (avaliable_copy_length < bytes_tail_to_end) {
+		/* cavaliable_copy_length < bytes_tail_to_end < bytes_head_to_end
+		 * avaliable_copy_length < bytes_head_to_end <= bytes_tail_to_end */
+		if (avaliable_copy_length < bytes_head_to_end) {
+			memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], avaliable_copy_length);
+			ip_src->head += avaliable_copy_length;
+			ip_src->length -= avaliable_copy_length;
+			IO_ASSERT_HEAD(ip_src);
+			IO_ASSERT_LENGTH(ip_src);
+			IO_RESET(ip_src);
+			ip_dest->tail += avaliable_copy_length;
+			ip_dest->length += avaliable_copy_length;
+			IO_ASSERT_TAIL(ip_dest);
+			IO_ASSERT_LENGTH(ip_dest);
 		}
-		/* ip->length >= bytes_tail_to_end */
+		/* case bytes_head_to_end <= avaliable_copy_length < bytes_tail_to_end */
 		else {
-			if (bytes_head_to_end < bytes_tail_to_end) {
-				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], bytes_head_to_end);
-				ip0->tail += bytes_head_to_end;
-				ip0->length += bytes_head_to_end;
-				/* Be equal to: bytes_tail_to_end -= bytes_head_to_end */
-				bytes_tail_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip0->tail;
-				ip->head = 0;
-				ip->length -= bytes_head_to_end;
-				IO_ASSERT_LENGTH(ip);
-				/* In this case, ip->length must still larger then bytes_tail_to_end,
-				 * because they all subtract bytes_head_to_end at the same time */
-				if (bytes_tail_to_end) {
-					memcpy(&ip0->data[ip0->tail], ip->data, bytes_tail_to_end);
-					ip0->tail = 0;
-					ip0->length += bytes_tail_to_end;
-					ip->head += bytes_tail_to_end;
-					ip->length -= bytes_tail_to_end;
-				}
-				if (ip->length) {
-					memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], ip->length);
-					ip0->tail += ip->length;
-					ip0->length += ip->length;
-					ip->head = 0;
-					ip->tail = 0;
-					ip->length = 0;
-				}
+			memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], bytes_head_to_end);
+			ip_src->head = 0;
+			ip_src->length -= bytes_head_to_end;
+			IO_ASSERT_LENGTH(ip_src);
+			ip_dest->tail += bytes_head_to_end;
+			ip_dest->length += bytes_head_to_end;
+			IO_ASSERT_TAIL(ip_dest);
+			getAvaliableCopyLength(ip_dest, ip_src, &avaliable_copy_length);
+			if (avaliable_copy_length) {
+				memcpy(&ip_dest->data[ip_dest->tail], ip_src->data, avaliable_copy_length);
+				ip_src->head += avaliable_copy_length;
+				ip_src->length -= avaliable_copy_length;
+				IO_ASSERT_LENGTH(ip_src);
+				ip_dest->tail += avaliable_copy_length;
+				ip_dest->length += avaliable_copy_length;
+				IO_ASSERT_LENGTH(ip_dest);
 			}
-			/* bytes_head_to_end >= bytes_tail_to_end */
-			else {
-				if (ip->length > bytes_head_to_end) {
-					memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], bytes_tail_to_end);
-					ip0->tail = 0;
-					ip0->length += bytes_tail_to_end;
-					ip->head += bytes_tail_to_end;
-					ip->length -= bytes_tail_to_end;
-					IO_ASSERT_HEAD(ip);
-					/* Be equal to: bytes_head_to_end -= bytes_tail_to_end */
-					bytes_head_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip->head;
-					if (ip->length) {
-						if (ip->head == 0) {
-							memcpy(ip0->data, &ip->data[ip->head], ip->length);
-							ip0->tail += bytes_head_to_end;
-							ip0->length += bytes_head_to_end;
-						}
-						else {
-							memcpy(ip0->data, &ip->data[ip->head], bytes_head_to_end);
-							ip0->tail += bytes_head_to_end;
-							ip0->length += bytes_head_to_end;
-							ip->head = 0;
-							ip->length -= bytes_head_to_end;
-							if (ip->length) {
-								memcpy(&ip0->data[ip0->tail], ip->data, ip->length);
-								ip0->tail += ip->length;
-								ip0->length += ip->length;
-								ip->head = 0;
-								ip->tail = 0;
-								ip->length = 0;
-							}
-						}
-					}
-				}
-			}
+			IO_RESET(ip_src);
 		}
-		ip->head = 0;
-		ip->tail = 0;
-		ip->length = 0;
 	}
 	else {
-		if (ip0_free < bytes_tail_to_end) {
-			if (ip0_free < bytes_head_to_end) {
-				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], ip0_free);
-				ip0->tail += ip0_free;
-				ip0->length += ip0_free;
-				IO_ASSERT_TAIL(ip0);
-				IO_ASSERT_LENGTH(ip0);
+		/* bytes_tail_to_end <= avaliable_copy_length < bytes_head_to_end */
+		if (avaliable_copy_length < bytes_head_to_end) {
+			memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], bytes_tail_to_end);
+			ip_src->head += bytes_head_to_end;
+			ip_src->length -= bytes_head_to_end;
+			IO_ASSERT_LENGTH(ip_src);
+			ip_dest->tail = 0;
+			ip_dest->length += bytes_tail_to_end;
+			IO_ASSERT_LENGTH(ip_dest);
+			getAvaliableCopyLength(ip_dest, ip_src, &avaliable_copy_length);
+			if (avaliable_copy_length) {
+				memcpy(ip_dest->data, &ip_src->data[ip_src->head], avaliable_copy_length);
+				ip_src->head += avaliable_copy_length;
+				ip_src->length -= avaliable_copy_length;
+				IO_ASSERT_LENGTH(ip_src);
+				ip_dest->tail += avaliable_copy_length;
+				ip_dest->length += avaliable_copy_length;
+				IO_ASSERT_LENGTH(ip_dest);
 			}
-			else {
-				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], bytes_head_to_end);
-				ip0->tail += bytes_head_to_end;
-				ip0->length += bytes_head_to_end;
-				IO_ASSERT_TAIL(ip0);
-				ip0_free -= bytes_head_to_end;
-				ip->head = 0;
-				ip->length -= bytes_head_to_end;
-				if (ip0_free) {
-					memcpy(&ip0->data[ip0->tail], ip->data, ip0_free);
-					ip0->tail += ip0_free;
-					ip0->length += ip0_free;
-					IO_ASSERT_LENGTH(ip0);
-					ip->head += ip0_free;
-					ip->length -= ip0_free;
-				}
-			}
+			IO_RESET(ip_src);
 		}
-		/* ip0_free >= bytes_tail_to_end */
 		else {
-			if (bytes_head_to_end < bytes_tail_to_end) {
-				memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], bytes_head_to_end);
-				ip0->tail += bytes_head_to_end;
-				ip0->length += bytes_head_to_end;
-				ip0_free -= bytes_head_to_end;
-				bytes_tail_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip0->tail;
-				ip->head = 0;
-				ip->length -= bytes_head_to_end;
-				IO_ASSERT_LENGTH(ip);
-				if (bytes_tail_to_end) {
-					memcpy(&ip0->data[ip0->tail], ip->data, bytes_tail_to_end);
-					ip0->tail = 0;
-					ip0->length += bytes_tail_to_end;
-					ip0_free -= bytes_tail_to_end;
-					ip->head += bytes_tail_to_end;
-					ip->length -= bytes_tail_to_end;
+			/* bytes_tail_to_end < bytes_head_to_end <= avaliable_copy_length */
+			if (bytes_tail_to_end < bytes_head_to_end) {
+				memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], bytes_tail_to_end);
+				ip_src->head += bytes_tail_to_end;
+				ip_src->length -= bytes_tail_to_end;
+				IO_ASSERT_HEAD(ip_src);
+				IO_ASSERT_LENGTH(ip_src);
+				ip_dest->tail = 0;
+				ip_dest->length += bytes_tail_to_end;
+				IO_ASSERT_LENGTH(ip_dest);
+				bytes_head_to_end -= bytes_tail_to_end;
+				getAvaliableCopyLength(ip_dest, ip_src, &avaliable_copy_length);
+				if (avaliable_copy_length) {
+					memcpy(ip_dest->data, &ip_src->data[ip_src->head], bytes_head_to_end);
+					ip_src->head = 0;
+					ip_src->length -= bytes_head_to_end;
+					IO_ASSERT_LENGTH(ip_src);
+					ip_dest->tail += bytes_head_to_end;
+					ip_dest->length += bytes_head_to_end;
+					IO_ASSERT_LENGTH(ip_dest);
 				}
-				if (ip0_free) {
-					memcpy(&ip0->data[ip0->tail], &ip->data[ip->head], ip0_free);
-					ip0->tail += ip->length;
-					ip0->length += ip->length;
-					ip->head += ip0_free;
-					ip->length -= ip0_free;
+				getAvaliableCopyLength(ip_dest, ip_src, &avaliable_copy_length);
+				if (avaliable_copy_length) {
+					memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], avaliable_copy_length);
+					ip_src->head += avaliable_copy_length;
+					ip_src->length -= bytes_head_to_end;
+					IO_ASSERT_LENGTH(ip_src);
+					ip_dest->tail += avaliable_copy_length;
+					ip_dest->length += avaliable_copy_length;
+					IO_ASSERT_TAIL(ip_dest);
+					IO_ASSERT_LENGTH(ip_dest);
 				}
+				IO_RESET(ip_src);
 			}
-			/* bytes_head_to_end >= bytes_tail_to_end */
-			else {}
+			/* bytes_head_to_end <= bytes_tail_to_end <= avaliable_copy_length */
+			else {
+				memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], bytes_head_to_end);
+				ip_src->head = 0;
+				ip_src->length -= bytes_head_to_end;
+				IO_ASSERT_LENGTH(ip_src);
+				ip_dest->tail += bytes_head_to_end;
+				ip_dest->length += bytes_head_to_end;
+				IO_ASSERT_TAIL(ip_dest);
+				IO_ASSERT_LENGTH(ip_dest);
+				bytes_tail_to_end -= bytes_head_to_end;
+				getAvaliableCopyLength(ip_dest, ip_src, &avaliable_copy_length);
+				if (avaliable_copy_length) {
+					memcpy(&ip_dest->data[ip_dest->tail], ip_src->data, bytes_tail_to_end);
+					ip_src->head += bytes_tail_to_end;
+					ip_src->length -= bytes_tail_to_end;
+					IO_ASSERT_LENGTH(ip_src);
+					ip_dest->tail = 0;
+					ip_dest->length += bytes_tail_to_end;
+					IO_ASSERT_LENGTH(ip_dest);
+				}
+				getAvaliableCopyLength(ip_dest, ip_src, &avaliable_copy_length);
+				if (avaliable_copy_length) {
+					memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], avaliable_copy_length);
+					ip_src->head += avaliable_copy_length;
+					ip_src->length -= avaliable_copy_length;
+					IO_ASSERT_HEAD(ip_src);
+					IO_ASSERT_LENGTH(ip_src);
+					ip_dest->tail += avaliable_copy_length;
+					ip_dest->length += avaliable_copy_length;
+					IO_ASSERT_LENGTH(ip_dest);
+				}
+				IO_RESET(ip_src);
+			}
 		}
 	}
 }
 
-static void copyToPreviousIP(uint16_t index, bool *should_retry)
+static void getAvaliableCopyLength(struct InputPackage *ip_dest, struct InputPackage *ip_src, uint32_t *acl)
 {
-	uint32_t ip_free;
-	uint32_t bytes_tail_to_end;
-
-	struct InputPackage *ip = NULL;
-	struct InputPackage *ip_previous = NULL;
-
-	if ((index - 1) == 0) {
-		IO_LOCK_GIVE(ip);
-	}
-	ip_previous = &s_icache[index - 1];
-	ip_free = CONSOLE_CFG_RPMSG_R_SIZE - ip_previous->length;
-	if (ip_free == 0) {
-		IO_LOCK_GIVE(ip);
-	}
-	if (ip_previous->lock) {
-		/* Try again, UART interrupt will not take long time */
-		IO_LOCK_GIVE(ip);
-		*should_retry = true;
-		return;
-	}
-	IO_LOCK_TAKE(ip_previous);
-	bytes_tail_to_end = CONSOLE_CFG_RPMSG_R_SIZE - ip_previous->tail;
-	if (ip->length < ip_free) {
-		if (ip->length < bytes_tail_to_end) {
-			memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], ip->length);
-			ip_previous->tail += ip->length;
-			ip_previous->length += ip->length;
-			ip->head = 0;
-			ip->tail = 0;
-			ip->length = 0;
-		}
-		else {
-			memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], bytes_tail_to_end);
-			ip_previous->tail = 0;
-			ip_previous->length += bytes_tail_to_end;
-			IO_ASSERT_LENGTH(ip_previous);
-			ip->head += bytes_tail_to_end;
-			IO_ASSERT_HEAD(ip);
-			ip->length -= bytes_tail_to_end;
-			IO_ASSERT_LENGTH(ip);
-			if (ip->length) {
-				memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], ip->length);
-				ip_previous->tail += ip->length;
-				ip_previous->length += ip->length;
-				IO_ASSERT_LENGTH(ip_previous);
-				ip->head = 0;
-				ip->tail = 0;
-				ip->length = 0;
-			}
-		}
-	}
-	else {
-		memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], bytes_tail_to_end);
-		ip_previous->tail = 0;
-		ip_previous->length += bytes_tail_to_end;
-		ip_free -= bytes_tail_to_end;
-		ip->head += bytes_tail_to_end;
-		ip->length -= bytes_tail_to_end;
-		/* Write remaining bytes */
-		if (ip->length < ip_free) {
-			memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], ip->length);
-			ip_previous->tail += ip->length;
-			ip_previous->length += ip->length;
-			ip->head = 0;
-			ip->tail = 0;
-			ip->length = 0;
-		}
-		else {
-			memcpy(&ip_previous->data[ip_previous->tail], &ip->data[ip->head], ip_free);
-			ip_previous->tail += ip_free;
-			ip_previous->length += ip_free;
-			ip->head += ip_free;
-			ip->length -= ip_free;
-		}
-	}
-	IO_LOCK_GIVE(ip_previous);
+	uint32_t ip_free = CONSOLE_CFG_RPMSG_R_SIZE - ip_dest->length;
+	*acl = ip_free < ip_src->length ? ip_free : ip_src->length;
 }
 
 static void smConnectInIPCIrq(void)
