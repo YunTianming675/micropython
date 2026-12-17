@@ -92,6 +92,7 @@
 									<listOptionValue builtIn="false" value="_RENESAS_RA_"/>
 									<listOptionValue builtIn="false" value="_RA_CORE=CPU0"/>
 									<listOptionValue builtIn="false" value="_RA_ORDINAL=1"/>
+									<listOptionValue builtIn="false" value="__CONSOLE_DEBUG=1"/>
 									<listOptionValue builtIn="false" value="__PERFC_CFG_DISABLE_DEFAULT_SYSTICK_PORTING__=1"/>
 									<listOptionValue builtIn="false" value="__PERFC_CFG_PORTING_INCLUDE__=STRCAT(perf_counter/perfc_port_pmu.h)"/>
 									<listOptionValue builtIn="false" value="__PERFC_USE_PMU_PORTING__=1"/>

@@ -1,12 +1,15 @@
 """Exercise the DNRA8P1 MicroPython console from a PC with pyserial.
 
     python console.py COM15
+    python3 console.py /dev/serial/by-id/usb-1a86_USB_Single_Serial_*-if00
     python console.py COM15 --mode tx --sizes 3968,3969,4096 --repeat 3
     python console.py COM15 --mode stream --block 128 --gap-ms 12
 
 Start at an idle friendly REPL. The tool uses raw REPL without a soft reset
 or filesystem writes. Directions are relative to the board. Rates include
 host/USB latency. A failing size is a measurement, not a protocol error.
+On Linux, check "ls -l /dev/serial/by-id/" for the board's USB Single Serial
+port. Its ttyACM number can swap with the J-Link port after reconnecting.
 """
 
 import argparse
@@ -185,8 +188,18 @@ def main():
         if hasattr(port, "set_buffer_size"):
             port.set_buffer_size(rx_size=65536, tx_size=65536)
         port.reset_input_buffer()
-        port.write(b"\x01")
-        banner = receive(port, b">", 3)
+        # Ctrl-A only enters raw REPL on an empty line. Cancel pending input
+        # without executing it, then skip the friendly ">>> " from Ctrl-C.
+        port.write(b"\x03\x01")
+        try:
+            banner = receive(port, b"\n>", 3)
+        except TimeoutError as exc:
+            if not sys.platform.startswith("linux"):
+                raise
+            raise TimeoutError(
+                f"{args.port}: {exc}\nCheck 'ls -l /dev/serial/by-id/' for the board's "
+                "USB Single Serial port. The ttyACM number may have changed."
+            ) from exc
         if b"raw REPL" not in banner:
             raise RuntimeError(f"raw REPL not detected: {banner[-100:]!r}")
         print(f"{args.port} {args.baud} 8N1  block={args.block} gap={args.gap_ms}ms pause={args.pause_ms}ms")

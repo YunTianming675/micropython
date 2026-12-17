@@ -1247,7 +1247,7 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 	if (s_icache->length < size) {
 		actual_num = s_icache->length;
 		if ((s_icache->head + s_icache->length) < CONSOLE_CFG_RPMSG_R_SIZE) {
-			memcpy(p_data, &s_icache[s_icache->head], s_icache->length);
+			memcpy(p_data, &s_icache->data[s_icache->head], s_icache->length);
 		}
 		else {
 			t = CONSOLE_CFG_RPMSG_R_SIZE - s_icache->head;
@@ -1269,6 +1269,7 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 		else {
 			t = CONSOLE_CFG_RPMSG_R_SIZE - s_icache->head;
 			memcpy(p_data, &s_icache->data[s_icache->head], t);
+			p_data = &p_data[t];
 			/* Remain bytes */
 			t = size - t;
 			memcpy(p_data, &s_icache->data, t);
@@ -1681,6 +1682,9 @@ void CONSOLE_Task(void)
 		ip_previous = &s_icache[i - 1];
 		if (ip_current->lock || ip_previous->lock) {
 			break;
+		}
+		if ((ip_current->length == 0) || (ip_previous->length >= CONSOLE_CFG_RPMSG_R_SIZE)) {
+			continue;
 		}
 		CONSOLE_LockTake(RPMSG_LOCK_INPUT, &primask);
 		ioLock(ip_current, RPMSG_LOCK_INPUT);
