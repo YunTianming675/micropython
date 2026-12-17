@@ -564,6 +564,7 @@ int _write(int fd, char *pBuffer, int size)
 #elif CONSOLE_CFG_USE_RPMSG && (I_AM_PRINTER == 0)
     int i;
     bool acquired;
+    uint32_t primask;
 
     int retry = 20;
     char *pch = pBuffer;
@@ -576,7 +577,7 @@ int _write(int fd, char *pBuffer, int size)
     }
 
     __DMB();
-    CONSOLE_LockTake(RPMSG_LOCK_OUTPUT);
+    CONSOLE_LockTake(RPMSG_LOCK_OUTPUT, &primask);
     o = &s_ocache[s_otail];
 
     for (i = 0; i < repeat; i++) {
@@ -591,7 +592,7 @@ int _write(int fd, char *pBuffer, int size)
     			acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
     		}
     		if (acquired == false) {
-    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
+    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
     			CONSOLE_LOGE("Take lock failed");
     			return -1;
     		}
@@ -627,7 +628,7 @@ int _write(int fd, char *pBuffer, int size)
     			acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
     		}
     		if (acquired == false) {
-    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
+    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
     			CONSOLE_LOGE("Take lock failed");
     			return -1;
     		}
@@ -647,7 +648,7 @@ int _write(int fd, char *pBuffer, int size)
 		}
     }
 
-    CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
+    CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
 
     /* Only allow new transmissions to be initiated when in a idle state. */
     if (s_requester.status == REQUESTER_CONNECT) {
@@ -1201,6 +1202,7 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 {
 	bool acquired;
 	uint32_t t;
+	uint32_t primask;
 
 	int retry = 20;
 	char *p_data = (char *)buffer;
@@ -1224,7 +1226,7 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 		return 0;
 	}
 
-	CONSOLE_LockTake(RPMSG_LOCK_INPUT);
+	CONSOLE_LockTake(RPMSG_LOCK_INPUT, &primask);
 	if (__get_IPSR() == 0) {
 		ioLock(s_icache, RPMSG_LOCK_INPUT);
 	}
@@ -1236,7 +1238,7 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 			acquired = ioTryLock(s_icache, RPMSG_LOCK_INPUT);
 		}
 		if (acquired == false) {
-			CONSOLE_LockGive(RPMSG_LOCK_INPUT);
+			CONSOLE_LockGive(RPMSG_LOCK_INPUT, &primask);
 			CONSOLE_LOGE("Take lock failed");
 			return -1;
 		}
@@ -1276,7 +1278,7 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 	}
 
 	IO_LOCK_GIVE(s_icache);
-	CONSOLE_LockGive(RPMSG_LOCK_INPUT);
+	CONSOLE_LockGive(RPMSG_LOCK_INPUT, &primask);
 
 	return actual_num;
 }
@@ -1640,6 +1642,7 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 void CONSOLE_Task(void)
 {
 	uint16_t i;
+	uint32_t primask;
 
 	struct OutputPackage *op = NULL;
 	struct InputPackage *ip_current = NULL;
@@ -1665,7 +1668,8 @@ void CONSOLE_Task(void)
 		#else
 			_write(0, op->data, op->length);
 		#endif
-			memset(op, 0, sizeof(struct OutputPackage));
+			op->length = 0;
+			__DMB();
 			IO_LOCK_GIVE(op);
 		}
 		s_rec_queue.size = 0;
@@ -1676,14 +1680,12 @@ void CONSOLE_Task(void)
 		ip_current = &s_icache[i];
 		ip_previous = &s_icache[i - 1];
 		if (ip_current->lock || ip_previous->lock) {
-			/* Try again */
-			i--;
-			continue;
+			break;
 		}
-		CONSOLE_LockTake(RPMSG_LOCK_INPUT);
+		CONSOLE_LockTake(RPMSG_LOCK_INPUT, &primask);
 		ioLock(ip_current, RPMSG_LOCK_INPUT);
 		ioLock(ip_previous, RPMSG_LOCK_INPUT);
-		CONSOLE_LockGive(RPMSG_LOCK_INPUT);
+		CONSOLE_LockGive(RPMSG_LOCK_INPUT, &primask);
 		copyToIP(ip_previous, ip_current);
 		IO_LOCK_GIVE(ip_previous);
 		IO_LOCK_GIVE(ip_current);
@@ -2013,19 +2015,24 @@ static void smSendInIPCMsg(uint32_t msg)
 /* No matter printer or requester, both of them have these functions */
 #if CONSOLE_CFG_USE_RPMSG
 
-void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
-void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock)
+void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock, void *param) __attribute__((weak));
+void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock, void *param)
 {
+	uint32_t primask = *(uint32_t *)param;
+
 	(void)elock;
 
-	__enable_irq();
+	__set_PRIMASK(primask);
 }
 
-void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
-void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock)
+void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock, void *param) __attribute__((weak));
+void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock, void *param)
 {
+	uint32_t *primask = (uint32_t *)param;
+
 	(void)elock;
 
+	*primask = __get_PRIMASK();
 	__disable_irq();
 }
 

@@ -121,8 +121,8 @@ typedef enum {
 } CONSOLE_RPMSGLockEnum;
 
 /* When using an RTOS, implement these two functions */
-extern void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock);
-extern void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock);
+extern void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock, void *param);
+extern void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock, void *param);
 
 #endif
 

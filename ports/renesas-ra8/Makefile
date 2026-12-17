@@ -161,6 +161,7 @@ CFLAGS += -Wno-stringop-overflow
 CFLAGS += -D_RA_CORE=CPU0
 CFLAGS += -D_RA_ORDINAL=1
 CFLAGS += -D_RENESAS_RA_
+CFLAGS += -D__CONSOLE_DEBUG=1
 CFLAGS += -D__PERFC_CFG_DISABLE_DEFAULT_SYSTICK_PORTING__=1
 CFLAGS += -D__PERFC_CFG_PORTING_INCLUDE__=\"perf_counter/perfc_port_pmu.h\"
 CFLAGS += -D__PERFC_USE_PMU_PORTING__=1
@@ -174,7 +175,7 @@ CFLAGS += -DSEGGER_RTT_SECTION=\".rtt_control_block\"
 CFLAGS += -DSEGGER_RTT_BUFFER_SECTION=\".rtt_share\"
 
 # Optimization
-CFLAGS += -O2 -DNDEBUG
+CFLAGS += -O2
 CFLAGS += -g
 
 # Last, plus include path
