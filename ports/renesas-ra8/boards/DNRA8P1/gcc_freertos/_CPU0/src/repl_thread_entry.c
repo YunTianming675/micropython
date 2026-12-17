@@ -113,17 +113,9 @@ soft_reset:
 #if LOG_CFG_EN_TIMESTAMP
 void LOG_GetTime(uint32_t *s, uint32_t *ms)
 {
-	TickType_t tick;
-
-	if (__get_IPSR() == 0) {
-		tick = xTaskGetTickCount();
-	}
-	else {
-		tick = xTaskGetTickCountFromISR();
-	}
-
-	*s = tick / 1000;
-	*ms = tick % 1000;
+	int64_t t = get_system_ms();
+	*s = (uint32_t)(t / 1000);
+	*ms = (uint32_t)(t % 1000);
 }
 #endif
 

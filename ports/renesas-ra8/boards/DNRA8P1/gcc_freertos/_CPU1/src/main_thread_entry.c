@@ -3,6 +3,7 @@
 #include "console.h"
 #include "main_thread.h"
 
+#include "perf_counter/perf_counter.h"
 #include "SEGGER_RTT/SEGGER_RTT.h"
 #include "utils/log.h"
 
@@ -22,12 +23,16 @@
 #define LOGE(msg, ...)
 #endif
 
+static bool s_perfc_ready = false;
+
 static void waitConsoleConnect(void);
 
 void main_thread_entry(void *pvParameters)
 {
 	FSP_PARAMETER_NOT_USED(pvParameters);
 
+	perfc_init(true);
+	s_perfc_ready = true;
 	R_IPC_Open(g_ipc0.p_ctrl, g_ipc0.p_cfg);
 	R_IPC_Open(g_ipc1.p_ctrl, g_ipc1.p_cfg);
 	CONSOLE_Init();
@@ -43,20 +48,19 @@ void main_thread_entry(void *pvParameters)
 	}
 }
 
+void vApplicationTickHook(void)
+{
+	if (s_perfc_ready) {
+		perfc_port_insert_to_system_timer_insert_ovf_handler();
+	}
+}
+
 #if LOG_CFG_EN_TIMESTAMP
 void LOG_GetTime(uint32_t *s, uint32_t *ms)
 {
-	TickType_t tick;
-
-	if (__get_IPSR() == 0) {
-		tick = xTaskGetTickCount();
-	}
-	else {
-		tick = xTaskGetTickCountFromISR();
-	}
-
-	*s = tick / 1000;
-	*ms = tick % 1000;
+	int64_t t = get_system_ms();
+	*s = (uint32_t)(t / 1000);
+	*ms = (uint32_t)(t % 1000);
 }
 #endif
 

@@ -199,6 +199,14 @@ struct Requester {
 	enum StatusMachineSend sm_send;
 };
 
+static const bsp_ipc_semaphore_handle_t sc_input_sem = {
+	.semaphore_num = CONSOLE_CFG_IPCSEM_I_NUM
+};
+
+static const bsp_ipc_semaphore_handle_t sc_output_sem = {
+	.semaphore_num = CONSOLE_CFG_IPCSEM_O_NUM
+};
+
 #if I_AM_PRINTER
 
 struct ReceiveIndexQueue {
@@ -206,7 +214,6 @@ struct ReceiveIndexQueue {
 	uint16_t size;
 };
 
-static char s_rcache[CONSOLE_CFG_RPMSG_R_CACHE];
 static uint16_t s_rcache_length;
 static uint16_t s_ihead;
 static struct ReceiveIndexQueue s_rec_queue;
@@ -251,6 +258,8 @@ static struct InputPackage *s_icache = NULL;
 
 static void smConnectInIPCMsg(uint32_t msg);
 static void smSendInIPCMsg(uint32_t msg);
+static void ioLock(void *io, CONSOLE_RPMSGLockEnum elock);
+static bool ioTryLock(void *io, CONSOLE_RPMSGLockEnum elock);
 
 #if I_AM_PRINTER
 static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src);
@@ -554,7 +563,9 @@ int _write(int fd, char *pBuffer, int size)
     /* TODO Wait implementation */
 #elif CONSOLE_CFG_USE_RPMSG && (I_AM_PRINTER == 0)
     int i;
+    bool acquired;
 
+    int retry = 20;
     char *pch = pBuffer;
     int repeat = size / CONSOLE_CFG_RPMSG_W_SIZE;
     int remain = size % CONSOLE_CFG_RPMSG_W_SIZE;
@@ -569,7 +580,22 @@ int _write(int fd, char *pBuffer, int size)
     o = &s_ocache[s_otail];
 
     for (i = 0; i < repeat; i++) {
-    	IO_LOCK_TAKE(o);
+    	if (__get_IPSR() == 0) {
+    		ioLock(o, RPMSG_LOCK_OUTPUT);
+    	}
+    	else {
+    		acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
+    		while ((acquired == false) && (retry >= 0)) {
+    			__NOP();
+    			retry--;
+    			acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
+    		}
+    		if (acquired == false) {
+    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
+    			CONSOLE_LOGE("Take lock failed");
+    			return -1;
+    		}
+    	}
     	memcpy(o->data, pch, CONSOLE_CFG_RPMSG_W_SIZE);
     	o->length = CONSOLE_CFG_RPMSG_W_SIZE;
     	IO_LOCK_GIVE(o);
@@ -589,7 +615,23 @@ int _write(int fd, char *pBuffer, int size)
 
     if (remain > 0) {
 		o = &s_ocache[s_otail];
-		IO_LOCK_TAKE(o);
+		if (__get_IPSR() == 0) {
+    		ioLock(o, RPMSG_LOCK_OUTPUT);
+    	}
+    	else {
+    		retry = 20;
+    		acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
+    		while ((acquired == false) && (retry >= 0)) {
+    			__NOP();
+    			retry--;
+    			acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
+    		}
+    		if (acquired == false) {
+    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
+    			CONSOLE_LOGE("Take lock failed");
+    			return -1;
+    		}
+    	}
 		memcpy(o->data, pch, remain);
 		o->length = (uint32_t)remain;
 		IO_LOCK_GIVE(o);
@@ -673,7 +715,6 @@ void CONSOLE_Init(void)
 	memset(&s_icache, 0, sizeof(s_icache));
 	memset(&s_ocache, 0, sizeof(s_ocache));
 	memset(&s_rec_queue, 0, sizeof(s_rec_queue));
-	memset(s_rcache, 0, CONSOLE_CFG_RPMSG_R_CACHE);
 	s_rcache_length = 0;
 	s_printer.status = PRINTER_UNCONNECT;
 	s_printer.sm_connect = CONNECT_SM_WAIT_ACK;
@@ -749,7 +790,9 @@ void CONSOLE_CFG_UART_CALLBACK(uart_callback_args_t *p_args)
         }
 	#if CONSOLE_CFG_USE_RPMSG
         int i;
+        bool acquired;
 
+        int retry = 20;
         struct InputPackage *ip = NULL;
 
         /* Find the last writing buffer */
@@ -771,7 +814,16 @@ void CONSOLE_CFG_UART_CALLBACK(uart_callback_args_t *p_args)
         }
         ip = &s_icache[i];
 
-        IO_LOCK_TAKE(ip);
+        acquired = ioTryLock(ip, RPMSG_LOCK_INPUT);
+        while ((acquired == false) && (retry >= 0)) {
+        	__NOP();
+        	retry--;
+        	acquired = ioTryLock(ip, RPMSG_LOCK_INPUT);
+        }
+        if (acquired == false) {
+        	CONSOLE_LOGE("Try get lock failed");
+        	return;
+        }
 		IO_ASSERT_TAIL(ip);
 		ip->data[ip->tail] = (char)p_args->data;
 		ip->tail++;
@@ -1147,8 +1199,10 @@ bool CONSOLE_IsConnect(void)
 
 unsigned CONSOLE_Read(void* buffer, unsigned size)
 {
+	bool acquired;
 	uint32_t t;
 
+	int retry = 20;
 	char *p_data = (char *)buffer;
 	uint32_t actual_num = 0;
 
@@ -1171,7 +1225,22 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 	}
 
 	CONSOLE_LockTake(RPMSG_LOCK_INPUT);
-	IO_LOCK_TAKE(s_icache);
+	if (__get_IPSR() == 0) {
+		ioLock(s_icache, RPMSG_LOCK_INPUT);
+	}
+	else {
+		acquired = ioTryLock(s_icache, RPMSG_LOCK_INPUT);
+		while ((acquired == false) && (retry >= 0)) {
+			__NOP();
+			retry--;
+			acquired = ioTryLock(s_icache, RPMSG_LOCK_INPUT);
+		}
+		if (acquired == false) {
+			CONSOLE_LockGive(RPMSG_LOCK_INPUT);
+			CONSOLE_LOGE("Take lock failed");
+			return -1;
+		}
+	}
 
 	if (s_icache->length < size) {
 		actual_num = s_icache->length;
@@ -1300,22 +1369,6 @@ void CONSOLE_Task(void)
 		s_requester.should_handle = 1;
 		R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
 	}
-}
-
-void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
-void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock)
-{
-	(void)elock;
-
-	__enable_irq();
-}
-
-void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
-void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock)
-{
-	(void)elock;
-
-	__disable_irq();
 }
 
 static void smConnectInIPCMsg(uint32_t msg)
@@ -1600,7 +1653,7 @@ void CONSOLE_Task(void)
 	if (s_rec_queue.size) {
 		for (i = 0; i < s_rec_queue.size; i++) {
 			op = (struct OutputPackage *)s_rec_queue.addr[i];
-			IO_LOCK_TAKE(op);
+			ioLock(op, RPMSG_LOCK_OUTPUT);
 		#if defined(__ARMCOMPILER_VERSION)
 			for (uint32_t u32i = 0; u32i < op->length; u32i++) {
 				fputc(op->data[u32i], NULL);
@@ -1628,8 +1681,8 @@ void CONSOLE_Task(void)
 			continue;
 		}
 		CONSOLE_LockTake(RPMSG_LOCK_INPUT);
-		IO_LOCK_TAKE(ip_current);
-		IO_LOCK_TAKE(ip_previous);
+		ioLock(ip_current, RPMSG_LOCK_INPUT);
+		ioLock(ip_previous, RPMSG_LOCK_INPUT);
 		CONSOLE_LockGive(RPMSG_LOCK_INPUT);
 		copyToIP(ip_previous, ip_current);
 		IO_LOCK_GIVE(ip_previous);
@@ -1672,22 +1725,6 @@ void CONSOLE_Task(void)
 		R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
 	}
 #endif
-}
-
-void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
-void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock)
-{
-	(void)elock;
-
-	__enable_irq();
-}
-
-void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
-void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock)
-{
-	(void)elock;
-
-	__disable_irq();
 }
 
 static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src)
@@ -1969,6 +2006,76 @@ static void smSendInIPCMsg(uint32_t msg)
 	default:
 		break;
 	}
+}
+
+#endif /* #if I_AM_PRINTER */
+
+/* No matter printer or requester, both of them have these functions */
+#if CONSOLE_CFG_USE_RPMSG
+
+void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
+void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock)
+{
+	(void)elock;
+
+	__enable_irq();
+}
+
+void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock) __attribute__((weak));
+void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock)
+{
+	(void)elock;
+
+	__disable_irq();
+}
+
+static void ioLock(void *io, CONSOLE_RPMSGLockEnum elock)
+{
+	bool acquired;
+
+	acquired = ioTryLock(io, elock);
+	while (acquired == false) {
+		R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS);
+		acquired = ioTryLock(io, elock);
+	}
+}
+
+static bool ioTryLock(void *io, CONSOLE_RPMSGLockEnum elock)
+{
+	fsp_err_t err;
+
+	bool acquired = false;
+	struct InputPackage *ip = NULL;
+	struct OutputPackage *op = NULL;
+
+	if (elock == RPMSG_LOCK_INPUT) {
+		ip = (struct InputPackage *)io;
+		err = R_BSP_IpcSemaphoreTake(&sc_input_sem);
+		if (err == FSP_SUCCESS) {
+			__DMB();
+			if (ip->lock == 0) {
+				ip->lock = 1;
+				acquired = true;
+			}
+			__DMB();
+			R_BSP_IpcSemaphoreGive(&sc_input_sem);
+		}
+	}
+	else {
+		op = (struct OutputPackage *)io;
+		err = R_BSP_IpcSemaphoreTake(&sc_output_sem);
+		if (err == FSP_SUCCESS) {
+			__DMB();
+			if (op->lock == 0) {
+				op->lock = 1;
+				acquired = true;
+			}
+			__DMB();
+			R_BSP_IpcSemaphoreGive(&sc_output_sem);
+		}
+	}
+
+	return acquired;
 }
 
 #endif

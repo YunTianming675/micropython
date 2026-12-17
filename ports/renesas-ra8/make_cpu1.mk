@@ -33,6 +33,9 @@ SRC_C := $(FSP_SRC_C)
 SRC_C += $(BOARD_DIR)/share/console.c
 SRC_C += $(BOARD_DIR)/share/utils/log.c
 # third folder files
+SRC_C += third/perf_counter/perf_counter.c
+SRC_C += third/perf_counter/perfc_port_default.c
+SRC_C += third/perf_counter/perfc_port_pmu.c
 SRC_C += third/SEGGER_RTT/SEGGER_RTT_printf.c
 SRC_C += third/SEGGER_RTT/SEGGER_RTT.c
 
