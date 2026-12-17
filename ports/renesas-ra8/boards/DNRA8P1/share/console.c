@@ -249,12 +249,12 @@ static struct InputPackage *s_icache = NULL;
 
 #endif /* #if I_AM_PRINTER */
 
-static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src);
-static void getAvaliableCopyLength(struct InputPackage *ip_dest, struct InputPackage *ip_src, uint32_t *acl);
 static void smConnectInIPCMsg(uint32_t msg);
 static void smSendInIPCMsg(uint32_t msg);
 
 #if I_AM_PRINTER
+static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src);
+static void getAvaliableCopyLength(struct InputPackage *ip_dest, struct InputPackage *ip_src, uint32_t *acl);
 static void smConnectInIPCIrq(void);
 #endif
 
@@ -750,26 +750,31 @@ void CONSOLE_CFG_UART_CALLBACK(uart_callback_args_t *p_args)
 	#if CONSOLE_CFG_USE_RPMSG
         int i;
 
-        struct InputPackage *ip = &s_icache[0];
+        struct InputPackage *ip = NULL;
 
-        if (ip->lock || (ip->length == CONSOLE_CFG_RPMSG_R_SIZE)) {
-        	for (i = 0; i < (CONSOLE_CFG_RPMSG_R_NUM - 1); i++) {
-        		ip = &s_icache[i];
-        		if ((ip->lock == 0) && (ip->length < CONSOLE_CFG_RPMSG_R_SIZE)) {
-        			break;
-        		}
-        		ip = NULL;
-        	}
-        	if (ip == NULL) {
-        		CONSOLE_LOGW("No cache can be written");
-        		return;
+        /* Find the last writing buffer */
+        for (i = (CONSOLE_CFG_RPMSG_R_NUM - 1); i >= 0; i--) {
+        	ip = &s_icache[i];
+        	if (ip->length || ip->lock) {
+        		break;
         	}
         }
+        if (i < 0) {
+        	i = 0;
+        }
+        if (ip->lock || (ip->length >= CONSOLE_CFG_RPMSG_R_SIZE)) {
+        	i++;
+        }
+        if (i >= CONSOLE_CFG_RPMSG_R_NUM) {
+        	CONSOLE_LOGE("No avaliable cache");
+        	return;
+        }
+        ip = &s_icache[i];
+
         IO_LOCK_TAKE(ip);
-		if (ip->tail >= CONSOLE_CFG_RPMSG_R_SIZE) {
-			ip->tail = 0;
-		}
+		IO_ASSERT_TAIL(ip);
 		ip->data[ip->tail] = (char)p_args->data;
+		ip->tail++;
 		ip->length++;
 		IO_LOCK_GIVE(ip);
 	#endif
@@ -1110,14 +1115,14 @@ unsigned CONSOLE_Read(void* buffer, unsigned size)
 
 int CONSOLE_HasData(void)
 {
-	if (s_requester.status != REQUESTER_UNCONNECT) {
+	if (s_requester.status == REQUESTER_UNCONNECT) {
 		return 0;
 	}
 	if (s_icache == NULL) {
 		return 0;
 	}
 
-	return s_icache->length ? 1 : 0;
+	return (!s_icache->lock && s_icache->length) ? 1 : 0;
 }
 
 void CONSOLE_Init(void)
@@ -1577,21 +1582,15 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
  * @detail	Handle the packets that were not transmitted because CPU1 was busy
  * 			and handle receiving transmition.
  * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
- * @detail	About the replication logic for input packages.
- * 			- Requester can only operate s_icache[0], s_icache[1] - s_icache[CONSOLE_CFG_RPMSG_R_SIZE]
- * 			  used to cache new inputs when s_icache[0] is occupied by requester
- * 			- As long as s_icache[0] has free space, copy into s_icache[0] first
- * 			- When there is no free space in s_icache[0], copy and compact forward in order
+ * 			Requester can only operate s_icache[0].
  */
 void CONSOLE_Task(void)
 {
 	uint16_t i;
-	uint32_t ip0_free;
 
 	struct OutputPackage *op = NULL;
 	struct InputPackage *ip_current = NULL;
 	struct InputPackage *ip_previous = NULL;
-	struct InputPackage *ip0 = &s_icache[0];
 
 	if ((s_printer.status == PRINTER_RECEIVE_DATA) || (s_printer.status == PRINTER_UNCONNECT)) {
 		return;
@@ -1623,44 +1622,18 @@ void CONSOLE_Task(void)
 	for (i = 1; i < CONSOLE_CFG_RPMSG_R_NUM; i++) {
 		ip_current = &s_icache[i];
 		ip_previous = &s_icache[i - 1];
-		if (ip0->lock) {
+		if (ip_current->lock || ip_previous->lock) {
+			/* Try again */
 			i--;
 			continue;
 		}
 		CONSOLE_LockTake(RPMSG_LOCK_INPUT);
-		IO_LOCK_TAKE(ip0);
+		IO_LOCK_TAKE(ip_current);
+		IO_LOCK_TAKE(ip_previous);
 		CONSOLE_LockGive(RPMSG_LOCK_INPUT);
-		ip0_free = CONSOLE_CFG_RPMSG_R_SIZE - ip0->length;
-		if (ip0_free) {
-			if (ip_current->lock) {
-				i--;
-				IO_LOCK_GIVE(ip0);
-				continue;
-			}
-			CONSOLE_LockTake(RPMSG_LOCK_INPUT);
-			IO_LOCK_TAKE(ip_current);
-			CONSOLE_LockGive(RPMSG_LOCK_INPUT);
-			copyToIP(ip0, ip_current);
-			IO_LOCK_GIVE(ip_current);
-			IO_LOCK_GIVE(ip0);
-		}
-		else {
-			IO_LOCK_GIVE(ip0);
-			if (i == 1) {
-				continue;
-			}
-			if (ip_current->lock || ip_previous->lock) {
-				i--;
-				continue;
-			}
-			CONSOLE_LockTake(RPMSG_LOCK_INPUT);
-			IO_LOCK_TAKE(ip_current);
-			IO_LOCK_TAKE(ip_previous);
-			CONSOLE_LockGive(RPMSG_LOCK_INPUT);
-			copyToIP(ip_previous, ip_current);
-			IO_LOCK_GIVE(ip_previous);
-			IO_LOCK_GIVE(ip_current);
-		}
+		copyToIP(ip_previous, ip_current);
+		IO_LOCK_GIVE(ip_previous);
+		IO_LOCK_GIVE(ip_current);
 	}
 #if CONSOLE_CFG_USE_RTT
 	char c;
@@ -1766,8 +1739,8 @@ static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src)
 		/* bytes_tail_to_end <= avaliable_copy_length < bytes_head_to_end */
 		if (avaliable_copy_length < bytes_head_to_end) {
 			memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], bytes_tail_to_end);
-			ip_src->head += bytes_head_to_end;
-			ip_src->length -= bytes_head_to_end;
+			ip_src->head += bytes_tail_to_end;
+			ip_src->length -= bytes_tail_to_end;
 			IO_ASSERT_LENGTH(ip_src);
 			ip_dest->tail = 0;
 			ip_dest->length += bytes_tail_to_end;
@@ -1810,7 +1783,7 @@ static void copyToIP(struct InputPackage *ip_dest, struct InputPackage *ip_src)
 				if (avaliable_copy_length) {
 					memcpy(&ip_dest->data[ip_dest->tail], &ip_src->data[ip_src->head], avaliable_copy_length);
 					ip_src->head += avaliable_copy_length;
-					ip_src->length -= bytes_head_to_end;
+					ip_src->length -= avaliable_copy_length;
 					IO_ASSERT_LENGTH(ip_src);
 					ip_dest->tail += avaliable_copy_length;
 					ip_dest->length += avaliable_copy_length;

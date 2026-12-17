@@ -63,10 +63,9 @@ int mp_hal_stdin_rx_chr(void)
 {
     unsigned char c;
 
-    while (CONSOLE_HasData() == 0) {
+    while (CONSOLE_Read(&c, 1) != 1) {
         taskYIELD();
     }
-    CONSOLE_Read(&c, 1);
 
     return c;
 }
