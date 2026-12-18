@@ -13,6 +13,10 @@
 #define CONSOLE_ICACHE_SECTION	".stcm_noinit"
 #endif
 
+#ifndef CONSOLE_OCACHE_SECTION
+#define CONSOLE_OCACHE_SECTION	".stcm_noinit"
+#endif
+
 /* If using __CONSOLE_DEBUG, you must implement output stream by yourself.
  * You can't use C standard output */
 #ifndef __CONSOLE_DEBUG
@@ -178,9 +182,15 @@ struct InputPackage {
 };
 
 struct OutputPackage {
-	uint32_t lock : 1;
-	uint32_t length : 31;
+	uint32_t lock;
+	uint32_t length;
 	char data[CONSOLE_CFG_RPMSG_W_SIZE];
+};
+
+struct OutputQueue {
+	uint32_t head; /* Only printer operates it */
+	uint32_t tail; /* Only requester operate it */
+	struct OutputPackage packages[CONSOLE_CFG_RPMSG_W_NUM];
 };
 
 struct Printer {
@@ -214,9 +224,6 @@ struct ReceiveIndexQueue {
 	uint16_t size;
 };
 
-static uint16_t s_rcache_length;
-static uint16_t s_ihead;
-static struct ReceiveIndexQueue s_rec_queue;
 static struct Printer s_printer;
 
 #if _RA_CORE == CPU0
@@ -229,7 +236,7 @@ static struct OutputPackage s_ocache[CONSOLE_CFG_RPMSG_W_NUM] __attribute__((sec
 /* CPU1 want to send its stcm address to CPU0, it must be added with this offset so that CPU0 can access */
 #define TCM_OFFSET	0x0A010000
 static struct InputPackage s_icache[CONSOLE_CFG_RPMSG_R_NUM] __attribute__((section(CONSOLE_ICACHE_SECTION)));
-static struct OutputPackage s_ocache[CONSOLE_CFG_RPMSG_W_NUM] __attribute__((section(".stcm_noinit")));
+static struct OutputQueue s_oqueue __attribute__((section(CONSOLE_OCACHE_SECTION)));
 #endif
 
 #else
@@ -242,22 +249,16 @@ static struct OutputPackage s_ocache[CONSOLE_CFG_RPMSG_W_NUM] __attribute__((sec
 #define TCM_OFFSET	0x08020000
 #endif
 
-struct ReceiveIndexQueue {
-	uint32_t addr[CONSOLE_CFG_RPMSG_R_NUM];
-	uint16_t size;
-};
-
-static uint16_t s_otail;
-static uint16_t s_ohead;
-static struct ReceiveIndexQueue s_rec_queue;
 static struct Requester s_requester;
-static struct OutputPackage *s_ocache = NULL;
 static struct InputPackage *s_icache = NULL;
+static struct OutputQueue *s_oqueue = NULL;
 
 #endif /* #if I_AM_PRINTER */
 
 static void smConnectInIPCMsg(uint32_t msg);
-static void smSendInIPCMsg(uint32_t msg);
+static void ioCriticalEnter(CONSOLE_RPMSGLockEnum elock);
+static void ioCriticalExit(CONSOLE_RPMSGLockEnum elock);
+static bool ioCriticalTryEnter(CONSOLE_RPMSGLockEnum elock);
 static void ioLock(void *io, CONSOLE_RPMSGLockEnum elock);
 static bool ioTryLock(void *io, CONSOLE_RPMSGLockEnum elock);
 
@@ -564,99 +565,80 @@ int _write(int fd, char *pBuffer, int size)
 #elif CONSOLE_CFG_USE_RPMSG && (I_AM_PRINTER == 0)
     int i;
     bool acquired;
+    bool oqueue_is_full;
     uint32_t primask;
 
-    int retry = 20;
     char *pch = pBuffer;
     int repeat = size / CONSOLE_CFG_RPMSG_W_SIZE;
     int remain = size % CONSOLE_CFG_RPMSG_W_SIZE;
-    struct OutputPackage *o = NULL;
+    uint32_t copied_size = 0;
+    struct OutputPackage *op = NULL;
 
-    if (s_ocache == NULL) {
+    if (s_oqueue == NULL) {
     	return -1;
     }
 
     __DMB();
     CONSOLE_LockTake(RPMSG_LOCK_OUTPUT, &primask);
-    o = &s_ocache[s_otail];
+    if (__get_IPSR() == 0) {
+    	ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+    	oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
+    	while (oqueue_is_full) {
+    		ioCriticalExit(RPMSG_LOCK_OUTPUT);
+    		CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
+    		R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS);
+    		CONSOLE_LockTake(RPMSG_LOCK_OUTPUT, &primask);
+    		ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+    		oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
+    	}
+    }
+    else {
+    	acquired = ioCriticalTryEnter(RPMSG_LOCK_OUTPUT);
+    	if (acquired == false) {
+    		CONSOLE_LOGE("Get IPC output semaphore failed");
+    		return -1;
+    	}
+    	oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
+    	if (oqueue_is_full) {
+    		ioCriticalExit(RPMSG_LOCK_OUTPUT);
+    		CONSOLE_LockTake(RPMSG_LOCK_OUTPUT, &primask);
+    		CONSOLE_LOGE("Output queue is full");
+    		return -1;
+    	}
+    }
 
-    for (i = 0; i < repeat; i++) {
-    	if (__get_IPSR() == 0) {
-    		ioLock(o, RPMSG_LOCK_OUTPUT);
-    	}
-    	else {
-    		acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
-    		while ((acquired == false) && (retry >= 0)) {
-    			__NOP();
-    			retry--;
-    			acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
-    		}
-    		if (acquired == false) {
-    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
-    			CONSOLE_LOGE("Take lock failed");
-    			return -1;
-    		}
-    	}
-    	memcpy(o->data, pch, CONSOLE_CFG_RPMSG_W_SIZE);
-    	o->length = CONSOLE_CFG_RPMSG_W_SIZE;
-    	IO_LOCK_GIVE(o);
-    	s_otail++;
-    	if (s_otail == CONSOLE_CFG_RPMSG_W_NUM) {
-    		s_otail = 0;
-    	}
-    	if (s_otail == s_ohead) {
-    		s_ohead++;
-    	}
-    	if (s_ohead == CONSOLE_CFG_RPMSG_W_NUM) {
-    		s_ohead = 0;
-    	}
-    	o = &s_ocache[s_otail];
+    for (i = 0; (i < repeat) && (oqueue_is_full == false); i++) {
+    	op = &s_oqueue->packages[s_oqueue->tail];
+    	memcpy(op->data, pch, CONSOLE_CFG_RPMSG_W_SIZE);
+    	op->length = CONSOLE_CFG_RPMSG_W_SIZE;
+    	copied_size += CONSOLE_CFG_RPMSG_W_SIZE;
     	pch = &pch[CONSOLE_CFG_RPMSG_W_SIZE];
+    	s_oqueue->tail++;
+    	if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
+    		s_oqueue->tail = 0;
+    	}
+    	oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
     }
 
-    if (remain > 0) {
-		o = &s_ocache[s_otail];
-		if (__get_IPSR() == 0) {
-    		ioLock(o, RPMSG_LOCK_OUTPUT);
-    	}
-    	else {
-    		retry = 20;
-    		acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
-    		while ((acquired == false) && (retry >= 0)) {
-    			__NOP();
-    			retry--;
-    			acquired = ioTryLock(o, RPMSG_LOCK_OUTPUT);
-    		}
-    		if (acquired == false) {
-    			CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
-    			CONSOLE_LOGE("Take lock failed");
-    			return -1;
-    		}
-    	}
-		memcpy(o->data, pch, remain);
-		o->length = (uint32_t)remain;
-		IO_LOCK_GIVE(o);
-		s_otail++;
-		if (s_otail == CONSOLE_CFG_RPMSG_W_NUM) {
-			s_otail = 0;
-		}
-		if (s_otail == s_ohead) {
-			s_ohead++;
-		}
-		if (s_ohead == CONSOLE_CFG_RPMSG_W_NUM) {
-			s_ohead = 0;
+    if ((remain > 0) && (oqueue_is_full == false)) {
+		op = &s_oqueue->packages[s_oqueue->tail];
+		memcpy(op->data, pch, remain);
+		op->length = remain;
+		copied_size += remain;
+		s_oqueue->tail++;
+		if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
+			s_oqueue->tail = 0;
 		}
     }
 
+    ioCriticalExit(RPMSG_LOCK_OUTPUT);
     CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
 
-    /* Only allow new transmissions to be initiated when in a idle state. */
-    if (s_requester.status == REQUESTER_CONNECT) {
-		s_requester.status = REQUESTER_SEND_DATA;
-		s_requester.sm_send = SEND_SM_WAIT_ACK;
-		s_requester.should_handle = 1;
-		R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
+    i = size - (int)copied_size;
+    if (oqueue_is_full && (i != 0)) {
+    	CONSOLE_LOGW("%d bytes didn't copy due to queue is full", i);
     }
+    size = (int)copied_size;
 #elif CONSOLE_CFG_USE_LCD
     for (int i = 0; i < size; i++) {
     	CONSOLE_LCD_Putchar(pBuffer[i]);
@@ -714,9 +696,7 @@ void CONSOLE_Init(void)
 	R_SCI_B_UART_Open(CONSOLE_CFG_UART_INSTANCE.p_ctrl, CONSOLE_CFG_UART_INSTANCE.p_cfg);
 #if I_AM_PRINTER
 	memset(&s_icache, 0, sizeof(s_icache));
-	memset(&s_ocache, 0, sizeof(s_ocache));
-	memset(&s_rec_queue, 0, sizeof(s_rec_queue));
-	s_rcache_length = 0;
+	memset(&s_oqueue, 0, sizeof(s_oqueue));
 	s_printer.status = PRINTER_UNCONNECT;
 	s_printer.sm_connect = CONNECT_SM_WAIT_ACK;
 	s_printer.sm_send = SEND_SM_DONE;
@@ -1180,7 +1160,6 @@ int CONSOLE_HasData(void)
 
 void CONSOLE_Init(void)
 {
-	memset(&s_rec_queue, 0, sizeof(s_rec_queue));
 	s_requester.status = REQUESTER_UNCONNECT;
 	s_requester.sm_connect = CONNECT_SM_WAIT_IRQ;
 	s_requester.sm_send = SEND_SM_DONE;
@@ -1310,8 +1289,6 @@ void CONSOLE_IPCIrqHandle(void)
 
 void CONSOLE_IPCMsgHandle(uint32_t msg)
 {
-	uint16_t i;
-
 	if (s_requester.should_handle == 0) {
 		return;
 	}
@@ -1331,19 +1308,8 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 		}
 		break;
 	case REQUESTER_RECEIVE_DATA:
-		s_rec_queue.addr[s_rec_queue.size] = msg;
-		s_rec_queue.size++;
-		if (s_rec_queue.size == CONSOLE_CFG_RPMSG_R_NUM) {
-			s_rec_queue.size--;
-			for (i = 1; i < (CONSOLE_CFG_RPMSG_R_NUM - 1); i++) {
-				s_rec_queue.addr[i] = s_rec_queue.addr[i - 1];
-			}
-		}
-		s_requester.should_handle = 0;
-		s_requester.status = REQUESTER_CONNECT;
 		break;
 	case REQUESTER_SEND_DATA:
-		smSendInIPCMsg(msg);
 		break;
 	case REQUESTER_UNCONNECT:
 		smConnectInIPCMsg(msg);
@@ -1362,16 +1328,6 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
  */
 void CONSOLE_Task(void)
 {
-	if (s_requester.status != REQUESTER_CONNECT) {
-		return;
-	}
-
-	if (s_otail != s_ohead) {
-		s_requester.status = REQUESTER_SEND_DATA;
-		s_requester.sm_send = SEND_SM_WAIT_ACK;
-		s_requester.should_handle = 1;
-		R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
-	}
 }
 
 static void smConnectInIPCMsg(uint32_t msg)
@@ -1402,7 +1358,7 @@ static void smConnectInIPCMsg(uint32_t msg)
 	case CONNECT_SM_VALID_OCACHE:
 		switch (msg) {
 		case IPC_MSG_ACK:
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, (uint32_t)s_ocache);
+			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, (uint32_t)s_oqueue);
 			break;
 		case IPC_MSG_CONFIRM:
 			CONSOLE_LOGD("OCache confirm");
@@ -1432,88 +1388,9 @@ static void smConnectInIPCMsg(uint32_t msg)
 		R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_VALID_ICACHE);
 		break;
 	case CONNECT_SM_WAIT_OCACHE:
-		s_ocache = (struct OutputPackage *)msg;
+		s_oqueue = (struct OutputQueue *)msg;
 		s_requester.sm_connect = CONNECT_SM_VALID_OCACHE;
 		R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_VALID_OCACHE);
-		break;
-	default:
-		break;
-	}
-}
-
-static void smSendInIPCMsg(uint32_t msg)
-{
-	switch (s_requester.sm_send) {
-	case SEND_SM_DONE:
-		break;
-	case SEND_SM_GET_ACK:
-		if (msg == IPC_MSG_ACK) {
-			s_requester.sm_send = SEND_SM_SEND_ADDR;
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, (uint32_t)&s_ocache[s_ohead] - TCM_OFFSET);
-			s_ohead++;
-			if (s_ohead == CONSOLE_CFG_RPMSG_W_NUM) {
-				s_ohead = 0;
-			}
-		}
-		else {
-			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
-			s_requester.status = REQUESTER_CONNECT;
-			s_requester.sm_send = SEND_SM_DONE;
-			s_requester.should_handle = 0;
-			/* Let printer set should_handle = 0 */
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
-		}
-		break;
-	case SEND_SM_QUERY:
-		if (msg == IPC_MSG_READY) {
-			s_requester.sm_send = SEND_SM_GET_ACK;
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_SEND);
-		}
-		else {
-			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
-			s_requester.status = REQUESTER_CONNECT;
-			s_requester.sm_send = SEND_SM_DONE;
-			s_requester.should_handle = 0;
-			/* Let printer set should_handle = 0 */
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
-		}
-		break;
-	case SEND_SM_SEND_ADDR:
-		if (msg == IPC_MSG_GET) {
-			if (s_ohead == s_otail) {
-				s_requester.should_handle = 0;
-				s_requester.status = REQUESTER_CONNECT;
-				s_requester.sm_send = SEND_SM_DONE;
-			}
-			else {
-				s_requester.sm_send = SEND_SM_WAIT_ACK;
-				R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
-			}
-		}
-		else {
-			/* TODO Not sure how to confirm what data the printer is receiving */
-			CONSOLE_LOGW("Error occur, data may uncorrect");
-			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
-			s_requester.status = REQUESTER_CONNECT;
-			s_requester.sm_send = SEND_SM_DONE;
-			s_requester.should_handle = 0;
-			/* Let printer set should_handle = 0 */
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
-		}
-		break;
-	case SEND_SM_WAIT_ACK:
-		if (msg == IPC_MSG_ACK) {
-			s_requester.sm_send = SEND_SM_QUERY;
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_QUERY);
-		}
-		else {
-			/* Reset status machine, let next CONSOLE_Task() or stdout trigger transmission */
-			s_requester.status = REQUESTER_CONNECT;
-			s_requester.sm_send = SEND_SM_DONE;
-			s_requester.should_handle = 0;
-			/* Let printer set should_handle = 0 */
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_RESET);
-		}
 		break;
 	default:
 		break;
@@ -1582,8 +1459,6 @@ void CONSOLE_IPCIrqHandle(void)
 
 void CONSOLE_IPCMsgHandle(uint32_t msg)
 {
-	uint16_t i;
-
 	if (s_printer.should_handle == 0) {
 		return;
 	}
@@ -1609,20 +1484,8 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 		}
 		break;
 	case PRINTER_RECEIVE_DATA:
-		if (s_rec_queue.size == CONSOLE_CFG_RPMSG_W_NUM) {
-			s_rec_queue.size--;
-			for (i = 0; i < (CONSOLE_CFG_RPMSG_W_NUM - 1); i++) {
-				s_rec_queue.addr[i] = s_rec_queue.addr[i+1];
-			}
-		}
-		s_rec_queue.addr[s_rec_queue.size] = msg;
-		s_rec_queue.size++;
-		s_printer.should_handle = 0;
-		s_printer.status = PRINTER_CONNECT;
-		R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_GET);
 		break;
 	case PRINTER_SEND_DATA:
-		smSendInIPCMsg(msg);
 		break;
 	case PRINTER_UNCONNECT:
 		smConnectInIPCMsg(msg);
@@ -1642,6 +1505,7 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
  */
 void CONSOLE_Task(void)
 {
+	bool oqueue_not_empty;
 	uint16_t i;
 	uint32_t primask;
 
@@ -1654,26 +1518,34 @@ void CONSOLE_Task(void)
 	}
 
 	/* Handle output */
-	if (s_rec_queue.size) {
-		for (i = 0; i < s_rec_queue.size; i++) {
-			op = (struct OutputPackage *)s_rec_queue.addr[i];
-			ioLock(op, RPMSG_LOCK_OUTPUT);
-		#if defined(__ARMCOMPILER_VERSION)
-			for (uint32_t u32i = 0; u32i < op->length; u32i++) {
-				fputc(op->data[u32i], NULL);
-			}
-		#elif defined(__clang_version__)
-			for (uint32_t u32i = 0; u32i < op->length; u32i++) {
-				__fputc(op->data[u32i], NULL);
-			}
-		#else
-			_write(0, op->data, op->length);
-		#endif
-			op->length = 0;
-			__DMB();
-			IO_LOCK_GIVE(op);
+	ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+	oqueue_not_empty = s_oqueue.head != s_oqueue.tail ? true : false;
+	ioCriticalExit(RPMSG_LOCK_OUTPUT);
+	while (oqueue_not_empty) {
+		op = &s_oqueue.packages[s_oqueue.head];
+		IO_LOCK_TAKE(op);
+	#if defined(__ARMCOMPILER_VERSION)
+		for (uint32_t u32i = 0; u32i < op->length; u32i++) {
+			fputc(op->data[u32i], NULL);
 		}
-		s_rec_queue.size = 0;
+	#elif defined(__clang_version__)
+		for (uint32_t u32i = 0; u32i < op->length; u32i++) {
+			__fputc(op->data[u32i], NULL);
+		}
+	#else
+		_write(1, op->data, op->length);
+		op->length = 0;
+		__DMB();
+	#endif
+		IO_LOCK_GIVE(op);
+
+		ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+		s_oqueue.head++;
+		if (s_oqueue.head >= CONSOLE_CFG_RPMSG_W_NUM) {
+			s_oqueue.head = 0;
+		}
+		oqueue_not_empty = s_oqueue.head != s_oqueue.tail ? true : false;
+		ioCriticalExit(RPMSG_LOCK_OUTPUT);
 	}
 
 	/* Handle input */
@@ -1920,7 +1792,10 @@ static void smConnectInIPCMsg(uint32_t msg)
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, icache_addr);
 			break;
 		case IPC_MSG_GET_OCACHE:
-			ocache_addr = (uint32_t)&s_ocache + TCM_OFFSET;
+			ocache_addr = (uint32_t)&s_oqueue;
+			if ((ocache_addr >= 0x20000000) && (ocache_addr < 0x20010000)) {
+				ocache_addr += TCM_OFFSET;
+			}
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, ocache_addr);
 			break;
 		case IPC_MSG_VALID_ICACHE:
@@ -1951,7 +1826,10 @@ static void smConnectInIPCMsg(uint32_t msg)
 		break;
 	case CONNECT_SM_VALID_OCACHE:
 		s_printer.sm_connect = CONNECT_SM_GET_ACK;
-		ocache_addr = (uint32_t)&s_ocache + TCM_OFFSET;
+		ocache_addr = (uint32_t)&s_oqueue;
+		if ((ocache_addr >= 0x20000000) && (ocache_addr < 0x20010000)) {
+			ocache_addr += TCM_OFFSET;
+		}
 		if (msg == ocache_addr) {
 			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_CONFIRM);
 		}
@@ -1969,45 +1847,6 @@ static void smConnectInIPCMsg(uint32_t msg)
 		}
 		break;
 	case CONNECT_SM_WAIT_IRQ:
-		break;
-	default:
-		break;
-	}
-}
-
-static void smSendInIPCMsg(uint32_t msg)
-{
-	switch (s_printer.sm_send) {
-	case SEND_SM_DONE:
-		break;
-	case SEND_SM_GET_ACK:
-		if (msg == IPC_MSG_ACK) {
-			s_printer.should_handle = 0;
-			s_printer.status = PRINTER_CONNECT;
-			s_printer.sm_send = SEND_SM_DONE;
-			s_ihead++;
-			if (s_ihead == CONSOLE_CFG_RPMSG_R_NUM) {
-				s_ihead = 0;
-			}
-		}
-		break;
-	case SEND_SM_QUERY:
-		switch (msg) {
-		case IPC_MSG_BUSY:
-			break;
-		case IPC_MSG_READY:
-			s_printer.sm_send = SEND_SM_GET_ACK;
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_SEND);
-			break;
-		default:
-			break;
-		}
-		break;
-	case SEND_SM_WAIT_ACK:
-		if (msg == IPC_MSG_ACK) {
-			s_printer.sm_send = SEND_SM_QUERY;
-			R_IPC_MessageSend(IPC_INSTANCE.p_ctrl, IPC_MSG_QUERY);
-		}
 		break;
 	default:
 		break;
@@ -2038,6 +1877,41 @@ void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock, void *param)
 
 	*primask = __get_PRIMASK();
 	__disable_irq();
+}
+
+static void ioCriticalEnter(CONSOLE_RPMSGLockEnum elock)
+{
+	bool acquired = false;
+
+	acquired = ioCriticalTryEnter(elock);
+	while (acquired == false) {
+		R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS);
+		acquired = ioCriticalTryEnter(elock);
+	}
+}
+
+static void ioCriticalExit(CONSOLE_RPMSGLockEnum elock)
+{
+	if (elock == RPMSG_LOCK_INPUT) {
+		R_BSP_IpcSemaphoreGive(&sc_input_sem);
+	}
+	else {
+		R_BSP_IpcSemaphoreGive(&sc_output_sem);
+	}
+}
+
+static bool ioCriticalTryEnter(CONSOLE_RPMSGLockEnum elock)
+{
+	fsp_err_t err;
+
+	if (elock == RPMSG_LOCK_INPUT) {
+		err = R_BSP_IpcSemaphoreTake(&sc_input_sem);
+	}
+	else {
+		err = R_BSP_IpcSemaphoreTake(&sc_output_sem);
+	}
+
+	return err == FSP_SUCCESS ? true : false;
 }
 
 static void ioLock(void *io, CONSOLE_RPMSGLockEnum elock)

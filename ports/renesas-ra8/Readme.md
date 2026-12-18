@@ -64,6 +64,20 @@ rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/build-DNRA8P1/CPU0/f
 rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/boards/DNRA8P1/gcc_freertos/_CPU0/Debug/mp_gcc_freertos_CPU0.hex ports/renesas-ra8/boards/DNRA8P1/gcc_freertos/_CPU1/Debug/mp_gcc_freertos_CPU1.hex
 ```
 
+- 使用 rfp-cli 烧录时，若出现如下错误：
+
+```bash
+[Error] E1000008: An address error occurred in the device. (Command: 13, Response: D2)
+```
+
+则先执行：
+
+```bash
+rfp-cli -d RA -t jlink -if swd -erase-chip
+```
+
+这相当于 GUI 的 Initialize Device
+
 - 若使用带 GUI 的 rfp，则在 UI 中新建工程，芯片类型选择 RA，然后选择需要烧录的固件即可
 
 # 查看输出与日志
