@@ -595,13 +595,14 @@ int _write(int fd, char *pBuffer, int size)
     else {
     	acquired = ioCriticalTryEnter(RPMSG_LOCK_OUTPUT);
     	if (acquired == false) {
+    		CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
     		CONSOLE_LOGE("Get IPC output semaphore failed");
     		return -1;
     	}
     	oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
     	if (oqueue_is_full) {
     		ioCriticalExit(RPMSG_LOCK_OUTPUT);
-    		CONSOLE_LockTake(RPMSG_LOCK_OUTPUT, &primask);
+    		CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
     		CONSOLE_LOGE("Output queue is full");
     		return -1;
     	}

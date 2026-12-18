@@ -48,6 +48,8 @@ void repl_thread_entry(void *pvParameters)
 	FSP_PARAMETER_NOT_USED(pvParameters);
 
 	perfc_init(false);
+
+	memset(s_cpu1_up_buffer, 0, SEGGER_UP_BUFFER_1_SIZE);
 	SEGGER_RTT_Init();
 	SEGGER_RTT_ConfigUpBuffer(1, "CPU1", s_cpu1_up_buffer, SEGGER_UP_BUFFER_1_SIZE, SEGGER_RTT_MODE_NO_BLOCK_SKIP);
 
