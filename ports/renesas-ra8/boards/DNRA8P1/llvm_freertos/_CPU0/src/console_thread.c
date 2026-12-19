@@ -1,0 +1,1 @@
+../../../gcc_freertos/_CPU0/src/console_thread.c

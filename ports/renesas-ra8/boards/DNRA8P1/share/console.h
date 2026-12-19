@@ -78,6 +78,7 @@
 #define CONSOLE_CFG_RPMSG_W_NUM		32
 #define CONSOLE_CFG_RPMSG_R_SIZE	CONSOLE_CFG_RX_BUF_SIZE
 #define CONSOLE_CFG_RPMSG_R_NUM		4
+#define CONSOLE_CFG_RPMSG_INTERVAL	5
 #endif
 
 /* ==================================== Function Declaration ==================================== */

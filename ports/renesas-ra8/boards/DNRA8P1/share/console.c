@@ -370,42 +370,58 @@ static int __fputc(char ch, FILE *f)
     	s_wfifo_pos++;
     }
 #elif CONSOLE_CFG_USE_RPMSG && (I_AM_PRINTER == 0)
-    bool notice = false;
-    struct OutputPackage *o = NULL;
+    bool acquired;
+    bool oqueue_is_full;
+    uint32_t primask;
 
-    if (s_ocache == NULL) {
+    struct OutputPackage *op = NULL;
+
+    if (s_oqueue == NULL) {
     	return -1;
     }
 
-    o = &s_ocache[s_otail];
-    CONSOLE_LockTake(RPMSG_LOCK_OUTPUT);
-    IO_LOCK_TAKE(o);
     __DMB();
-    o->data[o->length] = ch;
-    o->length++;
-    if ((o->length == (CONSOLE_CFG_RPMSG_W_SIZE - 1)) || (ch == '\n')) {
-    	o->data[o->length] = '\0';
-    	notice = true;
-    	s_otail++;
-    	if (s_otail == CONSOLE_CFG_RPMSG_W_NUM) {
-    		s_otail = 0;
-    	}
-    	if (s_otail == s_ohead) {
-    		s_ohead++;
-    	}
-    	if (s_ohead == CONSOLE_CFG_RPMSG_W_NUM) {
-    		s_ohead = 0;
+    CONSOLE_LockTake(RPMSG_LOCK_OUTPUT, &primask);
+    if (__get_IPSR() == 0) {
+    	ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+    	oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
+    	while (oqueue_is_full) {
+    		ioCriticalExit(RPMSG_LOCK_OUTPUT);
+    		CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
+    		R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS);
+    		CONSOLE_LockTake(RPMSG_LOCK_OUTPUT, &primask);
+    		ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+    		oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
     	}
     }
-    IO_LOCK_GIVE(o);
-    CONSOLE_LockGive(RPMSG_LOCK_OUTPUT);
+    else {
+    	acquired = ioCriticalTryEnter(RPMSG_LOCK_OUTPUT);
+    	if (acquired == false) {
+    		CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
+    		CONSOLE_LOGE("Get IPC output semaphore failed");
+    		return -1;
+    	}
+    	oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
+    	if (oqueue_is_full) {
+    		ioCriticalExit(RPMSG_LOCK_OUTPUT);
+    		CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
+    		CONSOLE_LOGE("Output queue is full");
+    		return -1;
+    	}
+    }
 
-    if (notice && (s_requester.sm_send == SEND_SM_DONE)) {
-		s_requester.status = REQUESTER_SEND_DATA;
-		s_requester.sm_send = SEND_SM_WAIT_ACK;
-		s_requester.should_handle = 1;
-		R_IPC_EventGenerate(IPC_INSTANCE.p_ctrl, CONSOLE_CFG_IPC_EVENT);
+    op = &s_oqueue->packages[s_oqueue->tail];
+    op->data[op->length] = ch;
+    op->length++;
+    if (op->length >= CONSOLE_CFG_RPMSG_W_SIZE) {
+    	s_oqueue->tail++;
+    	if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
+    		s_oqueue->tail = 0;
+    	}
     }
+
+    ioCriticalExit(RPMSG_LOCK_OUTPUT);
+    CONSOLE_LockGive(RPMSG_LOCK_OUTPUT, &primask);
 #elif CONSOLE_CFG_USE_LCD
     CONSOLE_LCD_Putchar(ch);
 #elif CONSOLE_CFG_USE_CUSTOM
@@ -1323,12 +1339,40 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
 /**
  * @breif	Call this function in a thread when using RTOS.
  * 			Or call it in main loop when in bare metal project.
- * @detail	Handle the packets that were not transmitted because CPU1 was busy
- * 			and handle receiving transmition.
- * 			When there are both untransmitted outputs and received transactions, prioritize the outputs.
+ * @detail	When using GCC, there is noting to do,
+ * 			so when using GCC, you can not call periodically this function.
+ * 			When using LLVM, new data is checked every CONSOLE_CFG_RPMSG_INTERVAL calls.
  */
 void CONSOLE_Task(void)
 {
+#if defined(__ARMCOMPILER_VERSION)
+#elif defined(__clang_version__)
+	static uint32_t call_cnt = 0;
+
+	bool oqueue_is_empty;
+
+	struct OutputPackage *op = NULL;
+
+	call_cnt++;
+	if (call_cnt < CONSOLE_CFG_RPMSG_INTERVAL) {
+		return;
+	}
+	call_cnt = 0;
+
+	ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+	oqueue_is_empty = s_oqueue->head == s_oqueue->tail ? true : false;
+	if (oqueue_is_empty) {
+		op = &s_oqueue->packages[s_oqueue->tail];
+		if (op->length) {
+			s_oqueue->tail++;
+			if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
+				s_oqueue->tail = 0;
+			}
+		}
+	}
+	ioCriticalExit(RPMSG_LOCK_OUTPUT);
+#else
+#endif
 }
 
 static void smConnectInIPCMsg(uint32_t msg)
