@@ -15,16 +15,19 @@
 
 ## make
 
+在使用 make 编译前，推荐在 `ports/renesas-ra8` 文件夹下创建文件 `local.mk` 来保存随 e2studio 安装时随附的 arm-none-eabi-gcc 和 LLVM 工具链的路径，否则需要确保工具链在 shell 环境中可见或在 make 指令后附加 `FSP_GCC` 或 `FSP_LLVM` 变量。local.mk:
+
+```makefile
+FSP_GCC ?= /path_to_your_e2studio_install/toolchains/gcc_arm/13.2.rel1
+FSP_LLVM ?= /path_to_your_e2studio_install/toolchains/llvm_arm/ATfE-22.1.0-Windows-x86_64
+```
+
+### Linux
+
 - 在项目根目录执行，需注意 shell 中需有 Python 环境
 
 ```bash
 make -C mpy-cross
-```
-
-对于 Windows，若出现 `python3: not found`，则需要执行
-
-```bash
-make -C mpy-cross PYTHON=Python
 ```
 
 - 进入目录 `ports/renesas-ra8`，根据要使用的编译器选择不同的指令，注意在 make 前一定要用 e2studio 生成 FSP 文件
@@ -37,7 +40,47 @@ make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none
 make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM
 ```
 
-对于 Windows，若出现 `python3: not found`，则需要执行
+- 到此已完成 make 下的编译，Makefile 还额外提供了目标生成编译数据库 `compile_commands.json`，可执行以下命令生成，Python 环境需已安装 `compiledb` 包
+
+```bash
+# 使用 arm-none-eabi-gcc 编译
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none PYTHON=Python gencdb
+
+# 使用 LLVM 编译
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM PYTHON=Python gencdb
+```
+
+### Windows
+
+若要使用 LLVM 进行编译，则 Windows 需要额外进行如下设置
+
+- 在 Windows 设置中开启开发人员模式：[面向开发人员的设置 | Microsoft Learn](https://learn.microsoft.com/zh-cn/windows/advanced-settings/developer-mode) 
+- 在仓库根目录执行
+
+```bash
+git config --local core.symlinks true
+```
+
+- 然后执行
+
+```powershell
+git ls-files -s -- ports/renesas-ra8/boards/DNRA8P1/llvm_freertos |
+    Where-Object { $_ -match '^120000 ' } |
+    ForEach-Object {
+        $path = ($_ -split "`t")[1]
+        git checkout-index --force -- $path
+    }
+```
+
+---
+
+- 在项目根目录执行，需注意 shell 中需有 Python 环境
+
+```bash
+make -C mpy-cross PYTHON=Python
+```
+
+- 进入目录 `ports/renesas-ra8`，根据要使用的编译器选择不同的指令，注意在 make 前一定要用 e2studio 生成 FSP 文件
 
 ```bash
 # 使用 arm-none-eabi-gcc 编译
@@ -47,14 +90,14 @@ make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none PYTHON=Python
 make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM PYTHON=Python
 ```
 
-到此已完成 make 下的编译，Makefile 还额外提供了目标生成编译数据库 `compile_commands.json`，可执行以下命令生成，Python 环境需已安装 `compiledb` 包
+- 到此已完成 make 下的编译，Makefile 还额外提供了目标生成编译数据库 `compile_commands.json`，可执行以下命令生成，Python 环境需已安装 `compiledb` 包
 
 ```bash
 # 使用 arm-none-eabi-gcc 编译
-make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none gencdb
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none PYTHON=Python gencdb
 
 # 使用 LLVM 编译
-make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM gencdb
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM PYTHON=Python gencdb
 ```
 
 ## e2studio
