@@ -2,14 +2,16 @@
 # It should be invoked by the Makefile instead of being used alone for the build process.
 
 # We need some variables provided by this makefile
+-include local.mk
 include ../../py/mkenv.mk
+include toolchain.mk
 
 # It will be called by Makefile, so this variable has been determined.
 BOARD_DIR = boards/$(BOARD)
 
 include $(BOARD_DIR)/mpconfigboard.mk
 
-BUILD = build-$(BOARD)/CPU1
+BUILD = build-$(BOARD)/$(COMPILER)_CPU1
 FIRMWARE_NAME = firmware_cpu1
 __FSP_PROJECT_DIR := $(FSP_PROJECT_DIR_CPU1)
 __FSP_LD_SCRIPT := $(FSP_LD_SCRIPT_CPU1)
@@ -24,7 +26,7 @@ __SPACE := $(__EMPTY) $(__EMPTY)
 __FSP_SRC_DIRS := $(subst $(__SPACE),$(__COMMA),$(FSP_SRC_DIRS))
 FSP_SRC_C := $(shell powershell -NoProfile -Command "Get-ChildItem -Path $(__FSP_SRC_DIRS) -Recurse -Filter *.c -ErrorAction SilentlyContinue | Resolve-Path -Relative | ForEach-Object { \$$_ -replace '^\\.\\\\' -replace '\\\\','/' }")
 else
-FSP_SRC_C := $(shell find $(FSP_SRC_DIRS) -type f -name '*.c' 2>/dev/null)
+FSP_SRC_C := $(shell find -L $(FSP_SRC_DIRS) -type f -name '*.c' 2>/dev/null)
 endif
 
 # FSP files
@@ -66,9 +68,16 @@ CFLAGS += -ffunction-sections
 CFLAGS += -flax-vector-conversions
 CFLAGS += -fmessage-length=0
 CFLAGS += -fno-strict-aliasing
-CFLAGS += -fsigned-char
 CFLAGS += -std=gnu99
+ifeq ($(COMPILER),GCC)
+CFLAGS += -fsigned-char
 CFLAGS += --param=min-pagesize=0
+else
+CFLAGS += -fno-unroll-loops
+CFLAGS += -fshort-enums
+CFLAGS += -funsigned-char
+CFLAGS += -mlittle-endian
+endif
 
 ifeq ($(MCU_SERIES_CPU1),m33)
 CFLAGS += -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16
@@ -80,7 +89,11 @@ CFLAGS += -Wdouble-promotion
 CFLAGS += -Wfloat-conversion
 CFLAGS += -Wno-double-promotion
 CFLAGS += -Wno-format-truncation
+ifeq ($(COMPILER),GCC)
 CFLAGS += -Wno-stringop-overflow
+else
+CFLAGS += -Wno-unused-variable
+endif
 
 # Macro
 CFLAGS += -D_RENESAS_RA_
@@ -110,7 +123,9 @@ LD_SEARCH_DIRS = $(sort $(__FSP_PROJECT_DIR)/Debug $(__FSP_PROJECT_DIR)/script)
 LDFLAGS += $(addprefix -L,$(LD_SEARCH_DIRS))
 LDFLAGS += -T $(__FSP_LD_SCRIPT)
 LDFLAGS += -Wl,-Map=$@.map -Wl,--cref -Wl,--gc-sections
+ifeq ($(COMPILER),GCC)
 LDFLAGS += --specs=nano.specs
+endif
 
 # ---------- Object files ----------
 PORT_OBJ = $(addprefix $(BUILD)/, $(SRC_C:.c=.o))
@@ -131,7 +146,11 @@ $(BUILD)/%.o: %.c make_cpu1.mk $(BOARD_DIR)/mpconfigboard.mk
 # ---------- Firmware targets ----------
 all: $(BUILD)/$(FIRMWARE_NAME).elf $(BUILD)/$(FIRMWARE_NAME).hex $(BUILD)/$(FIRMWARE_NAME).bin
 
+ifeq ($(COMPILER),GCC)
 FSP_LD_INPUTS := $(__FSP_LD_SCRIPT) $(addprefix $(__FSP_PROJECT_DIR)/Debug/,memory_regions.ld fsp_gen.ld)
+else
+FSP_LD_INPUTS := $(__FSP_LD_SCRIPT) $(addprefix $(__FSP_PROJECT_DIR)/Debug/,memory_regions.lld fsp_gen.lld)
+endif
 $(BUILD)/$(FIRMWARE_NAME).elf: $(OBJ) $(FSP_LD_INPUTS)
 	$(ECHO) "LINK $@"
 	$(file >$@.in,$(LDFLAGS) -o $@ $(OBJ) $(LIBS))

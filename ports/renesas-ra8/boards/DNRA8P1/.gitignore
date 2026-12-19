@@ -4,6 +4,12 @@ gcc_freertos/_CPU1/.settings/language.settings.xml
 
 # These files need to be synchronized with Git, otherwise when other people clone this repository,
 # they can't generate CPU1 project
+!gcc_freertos/build
 !gcc_freertos/_CPU0/Debug/
 gcc_freertos/_CPU0/Debug/*
 !gcc_freertos/_CPU0/Debug/mp_gcc_freertos_CPU0.sbd
+
+!llvm_freertos/build
+!llvm_freertos/_CPU0/Debug
+llvm_freertos/_CPU0/Debug/*
+!llvm_freertos/_CPU0/Debug/mp_llvm_freertos_CPU0.sbd

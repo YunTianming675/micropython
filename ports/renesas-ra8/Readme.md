@@ -1,13 +1,17 @@
 # 构建
 
-使用 IDE：e2studio 2026-07, FSP 版本 6.6.0
+使用 IDE：e2studio 2026-07, FSP 版本 6.6.0。支持两种编译器，arm-none-eabi-gcc 和 LLVM Embedded Toolchain for Arm
 
 ## 生成 FSP 文件
 
 - 打开 e2studio，将工作区设为 `ports/renesas-ra8/boards` 
-- 导入工程，选择 `DNRA8P1` 目录，并注意勾选导入嵌套工程
-- 在左侧的项目资源管理器中选择 `mp_gcc_freertos_CPU0` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
-- 在左侧的项目资源管理器中选择 `mp_gcc_freertos_CPU1` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
+- 导入工程，选择 `DNRA8P1` 目录，并注意勾选导入嵌套工程。gcc_freertos 文件夹是使用 arm-none-eabi-gcc 编译的工程，llvm_freertos 文件夹是使用 LLVM 编译的工程
+- 若要使用 arm-none-eabi-gcc 编译：
+    - 在左侧的项目资源管理器中选择 `mp_gcc_freertos_CPU0` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
+    - 在左侧的项目资源管理器中选择 `mp_gcc_freertos_CPU1` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
+- 若要使用 LLVM 编译
+    - 在左侧的项目资源管理器中选择 `mp_llvm_freertos_CPU0` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
+    - 在左侧的项目资源管理器中选择 `mp_llvm_freertos_CPU1` 工程下的 configutation.xml，双击打开，并点击 `Generate Project Content` 
 
 ## make
 
@@ -23,22 +27,34 @@ make -C mpy-cross
 make -C mpy-cross PYTHON=Python
 ```
 
-- 进入目录 `ports/renesas-ra8`，执行命令：
+- 进入目录 `ports/renesas-ra8`，根据要使用的编译器选择不同的指令，注意在 make 前一定要用 e2studio 生成 FSP 文件
 
 ```bash
+# 使用 arm-none-eabi-gcc 编译
 make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none
+
+# 使用 LLVM 编译
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM
 ```
 
 对于 Windows，若出现 `python3: not found`，则需要执行
 
 ```bash
+# 使用 arm-none-eabi-gcc 编译
 make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none PYTHON=Python
+
+# 使用 LLVM 编译
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM PYTHON=Python
 ```
 
 到此已完成 make 下的编译，Makefile 还额外提供了目标生成编译数据库 `compile_commands.json`，可执行以下命令生成，Python 环境需已安装 `compiledb` 包
 
 ```bash
+# 使用 arm-none-eabi-gcc 编译
 make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none gencdb
+
+# 使用 LLVM 编译
+make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none COMPILER=LLVM gencdb
 ```
 
 ## e2studio
@@ -49,19 +65,32 @@ make BOARD=DNRA8P1 MICROPY_USE_COMPILER_PLUGIN=none gencdb
 
 # 烧录
 
-DNRA8P1 使用双核工程，CPU0 和 CPU1 会分别生成固件，建议使用 rfp 烧录
+以 DNRA8P1 为例，该板使用双核工程，CPU0 和 CPU1 会分别生成固件，建议使用 rfp 烧录
 
-- 使用 rfp-cli 烧录 make 编译的 hex 文件，在仓库根目录执行
+- 使用 rfp-cli 烧录 make + arm-none-eabi-gcc 编译的 hex 文件，在仓库根目录执行
 
 ```bash
-rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/build-DNRA8P1/CPU0/firmware_cpu0.hex ports/renesas-ra8/build-DNRA8P1/CPU1/firmware_cpu1.hex
+rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/build-DNRA8P1/GCC_CPU0/firmware_cpu0.hex ports/renesas-ra8/build-DNRA8P1/GCC_CPU1/firmware_cpu1.hex
 ```
 
-- 使用 rfp-cli 烧录 e2studio 编译的 hex 文件，在仓库根目录执行
+- 使用 rfp-cli 烧录 make + LLVM 编译的 hex 文件，在仓库根目录执行
+
+```bash
+rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/build-DNRA8P1/LLVM_CPU0/firmware_cpu0.hex ports/renesas-ra8/build-DNRA8P1/LLVM_CPU1/firmware_cpu1.hex
+```
+
+- 使用 rfp-cli 烧录 e2studio + arm-none-eabi-gcc 编译的 hex 文件，在仓库根目录执行
 
 ```bash
 # DNRA8P1
 rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/boards/DNRA8P1/gcc_freertos/_CPU0/Debug/mp_gcc_freertos_CPU0.hex ports/renesas-ra8/boards/DNRA8P1/gcc_freertos/_CPU1/Debug/mp_gcc_freertos_CPU1.hex
+```
+
+- 使用 rfp-cli 烧录 e2studio + LLVM 编译的 hex 文件，在仓库根目录执行
+
+```bash
+# DNRA8P1
+rfp-cli -d RA -t jlink -if swd -p -v -run ports/renesas-ra8/boards/DNRA8P1/llvm_freertos/_CPU0/Debug/mp_llvm_freertos_CPU0.hex ports/renesas-ra8/boards/DNRA8P1/llvm_freertos/_CPU1/Debug/mp_llvm_freertos_CPU1.hex
 ```
 
 - 使用 rfp-cli 烧录时，若出现如下错误：

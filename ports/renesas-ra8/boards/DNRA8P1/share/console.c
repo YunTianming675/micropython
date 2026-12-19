@@ -1573,10 +1573,14 @@ void CONSOLE_Task(void)
 		for (uint32_t u32i = 0; u32i < op->length; u32i++) {
 			fputc(op->data[u32i], NULL);
 		}
+		op->length = 0;
+		__DMB();
 	#elif defined(__clang_version__)
 		for (uint32_t u32i = 0; u32i < op->length; u32i++) {
 			__fputc(op->data[u32i], NULL);
 		}
+		op->length = 0;
+		__DMB();
 	#else
 		_write(1, op->data, op->length);
 		op->length = 0;

@@ -114,7 +114,7 @@
 									<listOptionValue builtIn="false" value="&quot;.&quot;"/>
 									<listOptionValue builtIn="false" value="../../../../.."/>
 									<listOptionValue builtIn="false" value="../../../../../../.."/>
-									<listOptionValue builtIn="false" value="../../../../../build-DNRA8P1/CPU0"/>
+									<listOptionValue builtIn="false" value="../../../../../build-DNRA8P1/GCC_CPU0"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra_gen}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra_cfg/fsp_cfg}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra_cfg/aws}&quot;"/>

@@ -18,7 +18,9 @@ endif
 # Otherwise some macro will incorrect
 IS_GENCDB ?= false
 
+COMPILER ?= GCC
 include ../../py/mkenv.mk
+include toolchain.mk
 
 # ---------- Board selection ----------
 # Before include board specific build settings, we need comfirm which board will be build
@@ -27,7 +29,7 @@ BOARD_DIR = boards/$(BOARD)
 include $(BOARD_DIR)/mpconfigboard.mk
 
 ifeq ($(FSP_IS_DUAL_CORE_PROJECT),true)
-BUILD = build-$(BOARD)/CPU0
+BUILD = build-$(BOARD)/$(COMPILER)_CPU0
 FIRMWARE_NAME = firmware_cpu0
 else
 BUILD = build-$(BOARD)
@@ -59,7 +61,7 @@ __SPACE := $(__EMPTY) $(__EMPTY)
 __FSP_SRC_DIRS := $(subst $(__SPACE),$(__COMMA),$(FSP_SRC_DIRS))
 FSP_SRC_C := $(shell powershell -NoProfile -Command "Get-ChildItem -Path $(__FSP_SRC_DIRS) -Recurse -Filter *.c -ErrorAction SilentlyContinue | Resolve-Path -Relative | ForEach-Object { \$$_ -replace '^\\.\\\\' -replace '\\\\','/' }")
 else
-FSP_SRC_C := $(shell find $(FSP_SRC_DIRS) -type f -name '*.c' 2>/dev/null)
+FSP_SRC_C := $(shell find -L $(FSP_SRC_DIRS) -type f -name '*.c' 2>/dev/null)
 endif
 
 # FSP files
@@ -140,13 +142,26 @@ CFLAGS += -ffunction-sections
 CFLAGS += -flax-vector-conversions
 CFLAGS += -fmessage-length=0
 CFLAGS += -fno-strict-aliasing
-CFLAGS += -fsigned-char
 CFLAGS += -std=gnu99
+ifeq ($(COMPILER),GCC)
+CFLAGS += -fsigned-char
 CFLAGS += --param=min-pagesize=0
+else
+CFLAGS += -fno-unroll-loops
+CFLAGS += -fshort-enums
+CFLAGS += -funsigned-char
+CFLAGS += -mlittle-endian
+endif
 
 # Special flags depends on platform
+ifeq ($(COMPILER),GCC)
 ifeq ($(MCU_SERIES_CPU0),m85)
 CFLAGS += -mthumb -mfloat-abi=hard -mcpu=cortex-m85+nopacbti
+endif
+else
+ifeq ($(MCU_SERIES_CPU0),m85)
+CFLAGS += -mthumb -mfloat-abi=hard -mcpu=cortex-m85
+endif
 endif
 
 # Warning flags
@@ -155,7 +170,11 @@ CFLAGS += -Wdouble-promotion
 CFLAGS += -Wfloat-conversion
 CFLAGS += -Wno-double-promotion
 CFLAGS += -Wno-format-truncation
+ifeq ($(COMPILER),GCC)
 CFLAGS += -Wno-stringop-overflow
+else
+CFLAGS += -Wno-format-security
+endif
 
 # Macro
 CFLAGS += -D_RA_CORE=CPU0
@@ -182,15 +201,19 @@ CFLAGS += -g
 CFLAGS += $(INC)
 
 # ---------- Linker flags ----------
+ifeq ($(COMPILER),GCC)
 ifeq ($(MCU_SERIES_CPU0),m85)
 LDFLAGS += -mthumb -mfloat-abi=hard -mcpu=cortex-m85+nopacbti
+endif
+LDFLAGS += --specs=nano.specs
+else
+LDFLAGS += -mthumb -mfloat-abi=hard -mcpu=cortex-m85
 endif
 
 LD_SEARCH_DIRS = $(sort $(__FSP_PROJECT_DIR)/Debug $(__FSP_PROJECT_DIR)/script)
 LDFLAGS += $(addprefix -L,$(LD_SEARCH_DIRS))
 LDFLAGS += -T $(__FSP_LD_SCRIPT)
 LDFLAGS += -Wl,-Map=$@.map -Wl,--cref -Wl,--gc-sections
-LDFLAGS += --specs=nano.specs
 
 # ---------- QSTR sources (for string interning) ----------
 SRC_QSTR += extmod/machine_mem.c
@@ -240,11 +263,15 @@ all: cpu1
 
 .PHONY: cpu1
 cpu1:
-	$(Q)$(MAKE) -f make_cpu1.mk BOARD="$(BOARD)" CROSS_COMPILE="$(CROSS_COMPILE)" all
+	$(Q)$(MAKE) -f make_cpu1.mk BOARD="$(BOARD)" CROSS_COMPILE="$(CROSS_COMPILE)" COMPILER="$(COMPILER)" all
 endif
 endif
 
+ifeq ($(COMPILER),GCC)
 FSP_LD_INPUTS := $(__FSP_LD_SCRIPT) $(addprefix $(__FSP_PROJECT_DIR)/Debug/,memory_regions.ld fsp_gen.ld)
+else
+FSP_LD_INPUTS := $(__FSP_LD_SCRIPT) $(addprefix $(__FSP_PROJECT_DIR)/Debug/,memory_regions.lld fsp_gen.lld)
+endif
 $(BUILD)/$(FIRMWARE_NAME).elf: $(OBJ) $(FSP_LD_INPUTS)
 	$(ECHO) "LINK $@"
 	$(file >$@.in,$(LDFLAGS) -o $@ $(OBJ) $(LIBS))
