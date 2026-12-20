@@ -1,3 +1,5 @@
+/*================================== INCLUDES =====================================================*/
+
 #include <stdio.h>
 
 #include "console.h"
@@ -13,9 +15,12 @@
 #include "py/lexer.h"
 #include "py/mpconfig.h"
 #include "py/mperrno.h"
+#include "py/ringbuf.h"
 #include "py/runtime.h"
 #include "py/stream.h"
 #include "shared/runtime/gchelper.h"
+
+/*================================== MACROS =======================================================*/
 
 #if BOARD == DNRA8P1
 #include "utils/log.h"
@@ -36,8 +41,28 @@
 #define LOGE(msg, ...)
 #endif
 
-int g_mp_interrupt_char = -1;
+/*================================== TYPES ========================================================*/
+/*================================== GLOBAL VARIABLES =============================================*/
+/*================================== LOCAL VARIABLES ==============================================*/
+
+static volatile int s_mp_interrupt_char = -1;
 static double s_per_ns = 1.0; /* The number of nanoseconds in each clock cycle */
+
+static uint8_t s_stdin_buf[MP_HAL_STDIN_BUF] __attribute__((section(".dtcm_noinit")));
+static ringbuf_t s_stdin_fifo = {
+    .buf = s_stdin_buf,
+    .size = MP_HAL_STDIN_BUF
+};
+
+/*================================== Private Functions Prototypes =================================*/
+
+static int stdin_fifo_get(void);
+static bool stdin_fifo_has_data(void);
+static bool stdin_fifo_is_full(void);
+static int stdin_fifo_put(uint8_t c);
+
+/*================================== Private Callback Functions Prototypes ========================*/
+/*================================== Public Functions =============================================*/
 
 void mp_hal_delay_ms(mp_uint_t ms)
 {
@@ -54,17 +79,41 @@ void mp_hal_delay_us(mp_uint_t us)
     R_BSP_SoftwareDelay(us, BSP_DELAY_UNITS_MICROSECONDS);
 }
 
-void mp_hal_set_interrupt_char(char c)
+void mp_hal_set_interrupt_char(int c)
 {
-	g_mp_interrupt_char = c;
+	s_mp_interrupt_char = c;
+}
+
+void mp_hal_stdin_process(void)
+{
+    uint8_t c;
+
+    if (stdin_fifo_is_full()) {
+        return;
+    }
+
+    while (CONSOLE_Read(&c, 1) == 1) {
+    #if MICROPY_KBD_EXCEPTION
+        if (c == (uint8_t)s_mp_interrupt_char) {
+            mp_sched_keyboard_interrupt();
+            continue;
+        }
+    #endif
+        if (stdin_fifo_put(c) < 0) {
+            LOGE("stdin fifo full");
+        }
+    }
 }
 
 int mp_hal_stdin_rx_chr(void)
 {
-    unsigned char c;
+    int c;
 
-    while (CONSOLE_Read(&c, 1) != 1) {
+    c = stdin_fifo_get();
+    while (c < 0) {
+        mp_event_handle_nowait();
         taskYIELD();
+        c = stdin_fifo_get();
     }
 
     return c;
@@ -74,7 +123,7 @@ uintptr_t mp_hal_stdio_poll(uintptr_t poll_flags)
 {
     uintptr_t ret = 0;
 
-    if ((poll_flags & MP_STREAM_POLL_RD) && CONSOLE_HasData()) {
+    if ((poll_flags & MP_STREAM_POLL_RD) && stdin_fifo_has_data()) {
         ret |= MP_STREAM_POLL_RD;
     }
 
@@ -165,3 +214,53 @@ void gc_collect(void)
     gc_collect_end();
 }
 #endif
+
+/*================================== Public Callback Functions ====================================*/
+/*================================== Public Implement Functions ===================================*/
+/*================================== Private Functions ============================================*/
+
+static int stdin_fifo_get(void)
+{
+    int ret;
+
+    taskENTER_CRITICAL();
+    ret = ringbuf_get(&s_stdin_fifo);
+    taskEXIT_CRITICAL();
+
+    return ret;
+}
+
+static bool stdin_fifo_has_data(void)
+{
+    bool ret;
+
+    taskENTER_CRITICAL();
+    ret = ringbuf_avail(&s_stdin_fifo) > 0;
+    taskEXIT_CRITICAL();
+
+    return ret;
+}
+
+static bool stdin_fifo_is_full(void)
+{
+    bool ret;
+
+    taskENTER_CRITICAL();
+    ret = ringbuf_free(&s_stdin_fifo) == 0 ? true : false;
+    taskEXIT_CRITICAL();
+
+    return ret;
+}
+
+static int stdin_fifo_put(uint8_t c)
+{
+    int ret;
+
+    taskENTER_CRITICAL();
+    ret = ringbuf_put(&s_stdin_fifo, c);
+    taskEXIT_CRITICAL();
+
+    return ret;
+}
+
+/*================================== Private Callback Functions ===================================*/

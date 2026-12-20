@@ -103,7 +103,7 @@ void CONSOLE_Init(void);
 int CONSOLE_HasData(void);
 unsigned CONSOLE_Read(void* buffer, unsigned size);
 
-#endif
+#endif /* #if CONSOLE_CFG_USE_RTT */
 
 #if CONSOLE_CFG_USE_USB
 void CONSOLE_Task(void);
@@ -125,7 +125,7 @@ typedef enum {
 extern void CONSOLE_LockGive(CONSOLE_RPMSGLockEnum elock, void *param);
 extern void CONSOLE_LockTake(CONSOLE_RPMSGLockEnum elock, void *param);
 
-#endif
+#endif /* #if CONSOLE_CFG_USE_RPMSG */
 
 #else
 
@@ -134,7 +134,7 @@ extern void CONSOLE_Init(void);
 extern void CONSOLE_PutChar(char ch);
 extern unsigned CONSOLE_Read(void* buffer, unsigned size);
 
-#endif /* #if CONSOLE_CFG_USE_RTT */
+#endif /* #if CONSOLE_CFG_USE_RTT || CONSOLE_CFG_USE_UART || CONSOLE_CFG_USE_USB || CONSOLE_CFG_USE_LCD || CONSOLE_CFG_USE_RPMSG */
 
 #ifdef __cplusplus
 }

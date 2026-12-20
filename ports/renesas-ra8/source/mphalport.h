@@ -3,11 +3,14 @@
 
 #include "mpconfigport.h"
 
+#define MP_HAL_STDIN_BUF        512
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-void mp_hal_set_interrupt_char(char c);
+void mp_hal_set_interrupt_char(int c);
+void mp_hal_stdin_process(void);
 
 #ifdef __cplusplus
 }
