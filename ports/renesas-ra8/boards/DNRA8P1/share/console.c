@@ -580,6 +580,7 @@ int _write(int fd, char *pBuffer, int size)
     /* TODO Wait implementation */
 #elif CONSOLE_CFG_USE_RPMSG && (I_AM_PRINTER == 0)
     int i;
+    int op_free_length;
     bool acquired;
     bool oqueue_is_full;
     uint32_t primask;
@@ -624,6 +625,41 @@ int _write(int fd, char *pBuffer, int size)
     	}
     }
 
+    op = &s_oqueue->packages[s_oqueue->tail];
+    if (op->length != 0) {
+    	op_free_length = CONSOLE_CFG_RPMSG_W_SIZE - op->length;
+    	if (op_free_length < size) {
+    		memcpy(&op->data[op->length], pch, op_free_length);
+    		op->length = CONSOLE_CFG_RPMSG_W_SIZE;
+    		copied_size += op_free_length;
+    		pch = &pch[op_free_length];
+    		s_oqueue->tail++;
+    		if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
+    			s_oqueue->tail = 0;
+    		}
+    		oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
+
+    		size -= op_free_length;
+    		repeat = size / CONSOLE_CFG_RPMSG_W_SIZE;
+    		remain = size % CONSOLE_CFG_RPMSG_W_SIZE;
+    	}
+    	else {
+    		memcpy(&op->data[op->length], pch, size);
+    		op->length += size;
+    		copied_size += size;
+    		if (op->length >= CONSOLE_CFG_RPMSG_W_SIZE) {
+    			s_oqueue->tail++;
+    			if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
+    				s_oqueue->tail = 0;
+    			}
+    			oqueue_is_full = (s_oqueue->tail + 1) % CONSOLE_CFG_RPMSG_W_NUM == s_oqueue->head ? true : false;
+    		}
+
+    		repeat = 0;
+    		remain = 0;
+    	}
+    }
+
     for (i = 0; (i < repeat) && (oqueue_is_full == false); i++) {
     	op = &s_oqueue->packages[s_oqueue->tail];
     	memcpy(op->data, pch, CONSOLE_CFG_RPMSG_W_SIZE);
@@ -642,9 +678,11 @@ int _write(int fd, char *pBuffer, int size)
 		memcpy(op->data, pch, remain);
 		op->length = remain;
 		copied_size += remain;
-		s_oqueue->tail++;
-		if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
-			s_oqueue->tail = 0;
+		if (op->length >= CONSOLE_CFG_RPMSG_W_SIZE) {
+			s_oqueue->tail++;
+			if (s_oqueue->tail >= CONSOLE_CFG_RPMSG_W_NUM) {
+				s_oqueue->tail = 0;
+			}
 		}
     }
 
@@ -1345,8 +1383,6 @@ void CONSOLE_IPCMsgHandle(uint32_t msg)
  */
 void CONSOLE_Task(void)
 {
-#if defined(__ARMCOMPILER_VERSION)
-#elif defined(__clang_version__)
 	static uint32_t call_cnt = 0;
 
 	bool oqueue_is_empty;
@@ -1371,8 +1407,6 @@ void CONSOLE_Task(void)
 		}
 	}
 	ioCriticalExit(RPMSG_LOCK_OUTPUT);
-#else
-#endif
 }
 
 static void smConnectInIPCMsg(uint32_t msg)
