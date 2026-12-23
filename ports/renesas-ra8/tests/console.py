@@ -6,12 +6,12 @@
     python console.py COM15 --mode stream --block 128 --gap-ms 12
     python console.py COM15 --mode echo_char --sizes 512,4096
     python console.py COM15 --mode paste --repeat 3
-    python console.py COM15 --mode overflow_recovery --sizes 513,1024,2048
+    python console.py COM15 --mode overflow_recovery --sizes 1025,2048,4096
 
 Start at an idle friendly REPL. Only paste runs in friendly REPL (Ctrl-E).
 No soft reset or filesystem writes. Directions are relative to the board. Rates include
 host/USB latency. A failing size is a measurement, not a protocol error.
-pause expects lossless input. overflow_recovery expects the first 512 bytes
+pause expects lossless input. overflow_recovery expects exactly the first 1024 bytes
 and a successful second transfer. paste sizes include the full source in bytes.
 On Linux, check "ls -l /dev/serial/by-id/" for the board's USB Single Serial
 port. Its ttyACM number can swap with the J-Link port after reconnecting.
@@ -32,10 +32,12 @@ CASES = {
     "stream": (8192,),
     "echo": (4096, 16384),
     "echo_char": (128, 512, 1024, 4096, 16384),
-    "overflow_recovery": (513, 1024, 2048),
+    "overflow_recovery": (1025, 2048, 4096),
     "paste": (512, 1024, 4096, 8192, 16384),
 }
-RX_CAPACITY = 4 * 128  # CONSOLE_CFG_RPMSG_R_NUM * CONSOLE_CFG_RPMSG_R_SIZE
+RPMSG_RX_CAPACITY = 4 * 128  # CONSOLE_CFG_RPMSG_R_NUM * CONSOLE_CFG_RPMSG_R_SIZE
+STDIN_RX_CAPACITY = 513 - 1  # MP_HAL_STDIN_BUF minus the ring buffer's reserved slot
+RX_CAPACITY = RPMSG_RX_CAPACITY + STDIN_RX_CAPACITY
 PASTE_TEMPLATE = b"print(sum(b'%s'))"
 MIN_PASTE = len(PASTE_TEMPLATE % b"")
 END = b"\x04\x04>"
@@ -162,9 +164,12 @@ def overflow_trial(port, expected, pause):
     port.write(probe + b"\n")
     recovered = receive(port, END, 3)
     prefix = expected[:RX_CAPACITY]
-    ok = retained == prefix and recovered == probe
+    length_ok = len(retained) == RX_CAPACITY
+    prefix_ok = retained[:RX_CAPACITY] == prefix
+    recovery_ok = recovered == probe
+    ok = length_ok and prefix_ok and recovery_ok
     detail = (f"pause={pause}ms retained={len(retained)} "
-              f"prefix={int(retained == prefix)} recovery={int(recovered == probe)}")
+              f"length={int(length_ok)} prefix={int(prefix_ok)} recovery={int(recovery_ok)}")
     return ok, detail
 
 
@@ -219,7 +224,7 @@ def trial(port, args, mode, n):
     pause = args.pause_ms
     if mode == "overflow_recovery":
         # Keep the consumer asleep for the entire burst, including USB latency.
-        pause = max(pause, int(1000 * n / wire) + 150)
+        pause = max(pause, int(1000 * n / wire * 3) + 200)
     start(port, program(mode, n, args.block, args.gap_ms, pause), f"@{mode}{n}!".encode())
     start_time = clock()
     port.write(b"!")

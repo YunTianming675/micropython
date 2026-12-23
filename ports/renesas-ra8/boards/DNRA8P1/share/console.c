@@ -174,7 +174,13 @@ enum StatusMachineSend {
 };
 
 struct InputPackage {
-	uint32_t lock;
+	union {
+		uint32_t flags;
+		struct {
+			uint32_t lock : 1;
+			uint32_t : 31;
+		};
+	};
 	uint32_t length;
 	uint32_t head;
 	uint32_t tail;
@@ -182,7 +188,15 @@ struct InputPackage {
 };
 
 struct OutputPackage {
-	uint32_t lock;
+	union {
+		uint32_t flags;
+		struct {
+			uint32_t lock : 1;
+			uint32_t sending : 1;
+			uint32_t send_finish : 1;
+			uint32_t : 29;
+		};
+	};
 	uint32_t length;
 	char data[CONSOLE_CFG_RPMSG_W_SIZE];
 };
@@ -867,6 +881,12 @@ void CONSOLE_CFG_UART_CALLBACK(uart_callback_args_t *p_args)
 		IO_LOCK_GIVE(ip);
 	#endif
     }
+
+#if CONSOLE_CFG_USE_RPMSG && CONSOLE_CFG_RPMSG_NO_BLOCK
+    if (p_args->event == UART_EVENT_TX_COMPLETE) {
+    	s_oqueue.packages[s_oqueue.head].send_finish = 1;
+    }
+#endif
 }
 
 #elif CONSOLE_CFG_USE_USB
@@ -1600,6 +1620,46 @@ void CONSOLE_Task(void)
 	ioCriticalEnter(RPMSG_LOCK_OUTPUT);
 	oqueue_not_empty = s_oqueue.head != s_oqueue.tail ? true : false;
 	ioCriticalExit(RPMSG_LOCK_OUTPUT);
+#if CONSOLE_CFG_RPMSG_NO_BLOCK
+	uint32_t err;
+
+	if (oqueue_not_empty) {
+		op = &s_oqueue.packages[s_oqueue.head];
+		if (op->sending) {
+			if (op->send_finish) {
+				IO_LOCK_TAKE(op);
+				op->length = 0;
+				op->sending = 0;
+				op->send_finish = 0;
+				IO_LOCK_GIVE(op);
+				ioCriticalEnter(RPMSG_LOCK_OUTPUT);
+				s_oqueue.head++;
+				if (s_oqueue.head >= CONSOLE_CFG_RPMSG_W_NUM) {
+					s_oqueue.head = 0;
+				}
+				ioCriticalExit(RPMSG_LOCK_OUTPUT);
+			}
+		}
+		else {
+		#if SCI_B_UART_CFG_DTC_SUPPORTED
+			uint32_t data_addr = (uint32_t)op->data;
+			if ((data_addr >= 0x20000000) && (data_addr < 0x20010000)) {
+				data_addr += 0x0A010000;
+			}
+			uint8_t *dtc_stcm = (uint8_t *)data_addr;
+			err = R_SCI_B_UART_Write(CONSOLE_CFG_UART_INSTANCE.p_ctrl, dtc_stcm, op->length);
+		#else
+			err = R_SCI_B_UART_Write(CONSOLE_CFG_UART_INSTANCE.p_ctrl, (uint8_t const *)op->data, op->length);
+		#endif
+			if (err) {
+				CONSOLE_LOGE("UART_Write failed: %" PRIu32, err);
+			}
+			else {
+				op->sending = 1;
+			}
+		}
+	}
+#else
 	while (oqueue_not_empty) {
 		op = &s_oqueue.packages[s_oqueue.head];
 		IO_LOCK_TAKE(op);
@@ -1630,6 +1690,7 @@ void CONSOLE_Task(void)
 		oqueue_not_empty = s_oqueue.head != s_oqueue.tail ? true : false;
 		ioCriticalExit(RPMSG_LOCK_OUTPUT);
 	}
+#endif /* #if CONSOLE_CFG_RPMSG_NO_BLOCK */
 
 	/* Handle input */
 	for (i = 1; i < CONSOLE_CFG_RPMSG_R_NUM; i++) {

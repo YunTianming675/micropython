@@ -1,6 +1,7 @@
 # These files in .settings don't need to be synchronized with Git
 gcc_freertos/.gitignore
 gcc_freertos/_CPU0/.settings/language.settings.xml
+gcc_freertos/_CPU1/mp_gcc_freertos_CPU1 Debug_Attach.launch
 gcc_freertos/_CPU1/.settings/language.settings.xml
 llvm_freertos/.gitignore
 llvm_freertos/_CPU0/.settings/language.settings.xml

@@ -3,7 +3,7 @@
 
 #include "mpconfigport.h"
 
-#define MP_HAL_STDIN_BUF        512
+#define MP_HAL_STDIN_BUF        513
 
 #ifdef __cplusplus
 extern "C" {

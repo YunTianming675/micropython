@@ -79,6 +79,11 @@
 #define CONSOLE_CFG_RPMSG_R_SIZE	CONSOLE_CFG_RX_BUF_SIZE
 #define CONSOLE_CFG_RPMSG_R_NUM		4
 #define CONSOLE_CFG_RPMSG_INTERVAL	5
+
+#if CONSOLE_CFG_USE_UART
+#define CONSOLE_CFG_RPMSG_NO_BLOCK	1
+#endif
+
 #endif
 
 /* ==================================== Function Declaration ==================================== */

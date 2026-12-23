@@ -88,11 +88,7 @@ void mp_hal_stdin_process(void)
 {
     uint8_t c;
 
-    if (stdin_fifo_is_full()) {
-        return;
-    }
-
-    while (CONSOLE_Read(&c, 1) == 1) {
+    while (!stdin_fifo_is_full() && CONSOLE_Read(&c, 1) == 1) {
     #if MICROPY_KBD_EXCEPTION
         if (c == (uint8_t)s_mp_interrupt_char) {
             mp_sched_keyboard_interrupt();
