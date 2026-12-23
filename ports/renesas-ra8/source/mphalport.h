@@ -1,9 +1,11 @@
 #ifndef __MPHALPORT_C
 #define __MPHALPORT_C
 
+#include <stdint.h>
 #include "mpconfigport.h"
 
-#define MP_HAL_STDIN_BUF        513
+#define MICROPY_INTERNAL_WFE(timeout_ms)    mp_hal_wait_for_event(timeout_ms)
+#define MP_HAL_STDIN_BUF                    513
 
 #ifdef __cplusplus
 extern "C" {
@@ -11,6 +13,7 @@ extern "C" {
 
 void mp_hal_set_interrupt_char(int c);
 void mp_hal_stdin_process(void);
+void mp_hal_wait_for_event(uint32_t timeout_ms);
 
 #ifdef __cplusplus
 }

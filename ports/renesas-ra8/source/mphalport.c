@@ -15,6 +15,7 @@
 #include "py/lexer.h"
 #include "py/mpconfig.h"
 #include "py/mperrno.h"
+#include "py/mphal.h"
 #include "py/ringbuf.h"
 #include "py/runtime.h"
 #include "py/stream.h"
@@ -43,6 +44,9 @@
 
 /*================================== TYPES ========================================================*/
 /*================================== GLOBAL VARIABLES =============================================*/
+
+extern TaskHandle_t repl_thread;
+
 /*================================== LOCAL VARIABLES ==============================================*/
 
 static volatile int s_mp_interrupt_char = -1;
@@ -66,12 +70,20 @@ static int stdin_fifo_put(uint8_t c);
 
 void mp_hal_delay_ms(mp_uint_t ms)
 {
-    if (__get_IPSR() == 0) {
-        vTaskDelay(ms);
-    }
-    else {
+    if (__get_IPSR() != 0) {
         R_BSP_SoftwareDelay(ms, BSP_DELAY_UNITS_MILLISECONDS);
+        return;
     }
+
+    mp_uint_t start = mp_hal_ticks_ms();
+    mp_uint_t elapsed = 0;
+    do {
+        mp_event_wait_ms(ms - elapsed);
+        elapsed = mp_hal_ticks_ms() - start;
+    } while (elapsed < ms);
+
+    // An interrupt can arrive on the last tick of the wait.
+    mp_event_handle_nowait();
 }
 
 void mp_hal_delay_us(mp_uint_t us)
@@ -90,8 +102,9 @@ void mp_hal_stdin_process(void)
 
     while (!stdin_fifo_is_full() && CONSOLE_Read(&c, 1) == 1) {
     #if MICROPY_KBD_EXCEPTION
-        if (c == (uint8_t)s_mp_interrupt_char) {
+        if (c == s_mp_interrupt_char) {
             mp_sched_keyboard_interrupt();
+            xTaskNotifyGive(repl_thread);
             continue;
         }
     #endif
@@ -180,6 +193,14 @@ uint64_t mp_hal_time_ns(void)
 	uint64_t ns = (uint64_t)(tick * s_per_ns);
 
 	return ns;
+}
+
+void mp_hal_wait_for_event(uint32_t timeout_ms)
+{
+    // MicroPython passes -1 for an indefinite wait. Keep notifications sent
+    // between the pending-event check and this call.
+    TickType_t ticks = timeout_ms == UINT32_MAX ? portMAX_DELAY : pdMS_TO_TICKS(timeout_ms);
+    ulTaskNotifyTake(pdTRUE, ticks);
 }
 
 mp_lexer_t *mp_lexer_new_from_file(qstr filename)
