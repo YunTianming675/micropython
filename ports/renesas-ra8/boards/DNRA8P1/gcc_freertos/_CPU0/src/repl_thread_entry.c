@@ -13,6 +13,7 @@
 #include "py/builtin.h"
 #include "py/cstack.h"
 #include "py/gc.h"
+#include "py/mphal.h"
 #include "py/mpprint.h"
 #include "py/runtime.h"
 #include "shared/runtime/pyexec.h"
@@ -108,6 +109,8 @@ soft_reset:
 		}
 	}
 
+	/* tests script need this string to handshake */
+	mp_hal_stdout_tx_str("MPY: soft reboot\r\n");
 	mp_deinit();
 	goto soft_reset;
 }

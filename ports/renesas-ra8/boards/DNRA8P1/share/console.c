@@ -5,6 +5,22 @@
 #include "console.h"
 #include "hal_data.h"
 
+#if _RA_CORE == CPU0
+
+#ifndef CONSOLE_RX_BUF_SECTION
+#define CONSOLE_RX_BUF_SECTION	".ram_noinit_nocache"
+#endif
+
+#ifndef CONSOLE_ICACHE_SECTION
+#define CONSOLE_ICACHE_SECTION	".dtcm_noinit"
+#endif
+
+#ifndef CONSOLE_OCACHE_SECTION
+#define CONSOLE_OCACHE_SECTION	".dtcm_noinit"
+#endif
+
+#else
+
 #ifndef CONSOLE_RX_BUF_SECTION
 #define CONSOLE_RX_BUF_SECTION	".ram_noinit_nocache"
 #endif
@@ -16,6 +32,8 @@
 #ifndef CONSOLE_OCACHE_SECTION
 #define CONSOLE_OCACHE_SECTION	".stcm_noinit"
 #endif
+
+#endif /* #if_RA_CORE == CPU0 */
 
 /* If using __CONSOLE_DEBUG, you must implement output stream by yourself.
  * You can't use C standard output */
@@ -240,12 +258,23 @@ struct ReceiveIndexQueue {
 
 static struct Printer s_printer;
 
+#if CONSOLE_CFG_RPMSG_NO_BLOCK
+
+struct NoBlockOutputBuffer {
+	char buffer[CONSOLE_CFG_RPMSG_W_SIZE * 2];
+	uint32_t length;
+};
+
+static struct NoBlockOutputBuffer s_output_buffer __attribute__((section(CONSOLE_OCACHE_SECTION)));
+
+#endif
+
 #if _RA_CORE == CPU0
 /* CPU0 or CPU1 wants to access to another core's tcm, it needs different address
  * CPU0 want to send its dtcm address to CPU1, it must be added with this offset so that CPU1 can access */
 #define TCM_OFFSET	0x08020000
-static struct InputPackage s_icache[CONSOLE_CFG_RPMSG_R_NUM] __attribute__((section(".dtcm_noinit")));
-static struct OutputPackage s_ocache[CONSOLE_CFG_RPMSG_W_NUM] __attribute__((section(".dtcm_noinit")));
+static struct InputPackage s_icache[CONSOLE_CFG_RPMSG_R_NUM] __attribute__((section(CONSOLE_ICACHE_SECTION)));
+static struct OutputQueue s_oqueue __attribute__((section(CONSOLE_OCACHE_SECTION)));
 #else
 /* CPU1 want to send its stcm address to CPU0, it must be added with this offset so that CPU0 can access */
 #define TCM_OFFSET	0x0A010000
@@ -360,13 +389,21 @@ static int __fputc(char ch, FILE *f)
 #if CONSOLE_CFG_USE_RTT
     SEGGER_RTT_PutChar(CONSOLE_CFG_RTT_INDEX, ch);
 #elif CONSOLE_CFG_USE_UART
+    static int last_ch = -1;
+
     sci_b_uart_instance_ctrl_t *ctrl = (sci_b_uart_instance_ctrl_t *)CONSOLE_CFG_UART_INSTANCE.p_ctrl;
-    if (ch == '\n') {
-    	ctrl->p_reg->TDR_BY = '\r';
-    	while ((ctrl->p_reg->CSR & R_SCI_B0_CSR_TDRE_Msk) == 0) {}
+    if (last_ch == -1) {
+    	ctrl->p_reg->TDR_BY = ch;
     }
-    ctrl->p_reg->TDR_BY = ch;
+    else {
+    	if ((ch == '\n') && (last_ch != '\r')) {
+    		ctrl->p_reg->TDR_BY = '\r';
+    		while ((ctrl->p_reg->CSR & R_SCI_B0_CSR_TDRE_Msk) == 0) {}
+    	}
+    	ctrl->p_reg->TDR_BY = ch;
+    }
     while ((ctrl->p_reg->CSR & R_SCI_B0_CSR_TDRE_Msk) == 0) {}
+    last_ch = ch;
 #elif CONSOLE_CFG_USE_USB
     /* FIFO is full, ignore all data */
     if (s_wfifo_pos >= CONSOLE_CFG_USB_FIFO_LEN) {
@@ -581,15 +618,36 @@ int _write(int fd, char *pBuffer, int size)
 		SEGGER_RTT_Write(CONSOLE_CFG_RTT_INDEX, pBuffer, (unsigned)size);
 	}
 #elif CONSOLE_CFG_USE_UART
+	static int last_end_ch = -1;
+
+	int i;
+
+	if (size < 1) {
+		return 0;
+	}
+
     sci_b_uart_instance_ctrl_t *ctrl = (sci_b_uart_instance_ctrl_t *)CONSOLE_CFG_UART_INSTANCE.p_ctrl;
-    for (int i = 0; i < size; i++) {
-    	if (pBuffer[i] == '\n') {
+    if (last_end_ch == -1) {
+    	ctrl->p_reg->TDR_BY = (uint8_t)pBuffer[0];
+    }
+    else {
+    	if ((pBuffer[0] == '\n') && (last_end_ch != '\r')) {
+    		ctrl->p_reg->TDR_BY = '\r';
+    		while ((ctrl->p_reg->CSR & R_SCI_B0_CSR_TDRE_Msk) == 0) {}
+    	}
+    	ctrl->p_reg->TDR_BY = (uint8_t)pBuffer[0];
+    }
+    while ((ctrl->p_reg->CSR & R_SCI_B0_CSR_TDRE_Msk) == 0) {}
+
+    for (i = 1; i < size; i++) {
+    	if ((pBuffer[i] == '\n') && (pBuffer[i - 1] != '\r')) {
 			ctrl->p_reg->TDR_BY = '\r';
 			while ((ctrl->p_reg->CSR & R_SCI_B0_CSR_TDRE_Msk) == 0) {}
 		}
 		ctrl->p_reg->TDR_BY = (uint8_t)pBuffer[i];
 		while ((ctrl->p_reg->CSR & R_SCI_B0_CSR_TDRE_Msk) == 0) {}
     }
+    last_end_ch = pBuffer[i - 1];
 #elif CONSOLE_CFG_USE_USB
     /* TODO Wait implementation */
 #elif CONSOLE_CFG_USE_RPMSG && (I_AM_PRINTER == 0)
@@ -766,6 +824,9 @@ void CONSOLE_Init(void)
 #if I_AM_PRINTER
 	memset(&s_icache, 0, sizeof(s_icache));
 	memset(&s_oqueue, 0, sizeof(s_oqueue));
+#if CONSOLE_CFG_RPMSG_NO_BLOCK
+	memset(&s_output_buffer, 0, sizeof(s_output_buffer));
+#endif
 	s_printer.status = PRINTER_UNCONNECT;
 	s_printer.sm_connect = CONNECT_SM_WAIT_ACK;
 	s_printer.sm_send = SEND_SM_DONE;
@@ -1621,6 +1682,8 @@ void CONSOLE_Task(void)
 	oqueue_not_empty = s_oqueue.head != s_oqueue.tail ? true : false;
 	ioCriticalExit(RPMSG_LOCK_OUTPUT);
 #if CONSOLE_CFG_RPMSG_NO_BLOCK
+	uint32_t j;
+	uint32_t extra_num;
 	uint32_t err;
 
 	if (oqueue_not_empty) {
@@ -1641,15 +1704,36 @@ void CONSOLE_Task(void)
 			}
 		}
 		else {
+			IO_LOCK_TAKE(op);
+			extra_num = 0;
+			if (s_output_buffer.length == 0) {
+				s_output_buffer.buffer[0] = op->data[0];
+			}
+			else {
+				if ((op->data[0] == '\n') && (s_output_buffer.buffer[s_output_buffer.length - 1] != '\r')) {
+					s_output_buffer.buffer[0] = '\r';
+					extra_num++;
+				}
+				s_output_buffer.buffer[extra_num] = op->data[0];
+			}
+			for (j = 1; j < op->length; j++) {
+				if ((op->data[j] == '\n') && (op->data[j - 1] != '\r')) {
+					s_output_buffer.buffer[j + extra_num] = '\r';
+					extra_num++;
+				}
+				s_output_buffer.buffer[j + extra_num] = op->data[j];
+			}
+			s_output_buffer.length = op->length + extra_num;
+			IO_LOCK_GIVE(op);
 		#if SCI_B_UART_CFG_DTC_SUPPORTED
-			uint32_t data_addr = (uint32_t)op->data;
+			uint32_t data_addr = (uint32_t)s_output_buffer.buffer;
 			if ((data_addr >= 0x20000000) && (data_addr < 0x20010000)) {
 				data_addr += 0x0A010000;
 			}
 			uint8_t *dtc_stcm = (uint8_t *)data_addr;
-			err = R_SCI_B_UART_Write(CONSOLE_CFG_UART_INSTANCE.p_ctrl, dtc_stcm, op->length);
+			err = R_SCI_B_UART_Write(CONSOLE_CFG_UART_INSTANCE.p_ctrl, dtc_stcm, s_output_buffer.length);
 		#else
-			err = R_SCI_B_UART_Write(CONSOLE_CFG_UART_INSTANCE.p_ctrl, (uint8_t const *)op->data, op->length);
+			err = R_SCI_B_UART_Write(CONSOLE_CFG_UART_INSTANCE.p_ctrl, (uint8_t const *)s_output_buffer.buffer, s_output_buffer.length);
 		#endif
 			if (err) {
 				CONSOLE_LOGE("UART_Write failed: %" PRIu32, err);
