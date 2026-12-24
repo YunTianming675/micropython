@@ -55,7 +55,7 @@
 							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.1210977804" name="Warn if shadowed variable (-Wshadow)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow" value="false" valueType="boolean"/>
 							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.1410873058" name="Warn if suspicious logical ops (-Wlogical-op)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop" value="true" valueType="boolean"/>
 							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.807922680" name="Warn if struct is returned (-Wagreggate-return)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn" value="false" valueType="boolean"/>
-							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.2020289872" name="Warn if floats are compared as equal (-Wfloat-equal)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal" value="true" valueType="boolean"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.2020289872" name="Warn if floats are compared as equal (-Wfloat-equal)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal" value="false" valueType="boolean"/>
 							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.1115999375" name="Other target flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.target.other" value="-mcpu=cortex-m85+nopacbti" valueType="string"/>
 							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.2028189879" name="Float ABI" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi" value="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.hard" valueType="enumerated"/>
 							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.other.792211729" name="Other warning flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.other" value="-Wno-old-style-declaration" valueType="string"/>
@@ -102,6 +102,9 @@
 									<listOptionValue builtIn="false" value="FFCONF_H=STRCAT(lib/oofatfs/ffconf.h)"/>
 									<listOptionValue builtIn="false" value="LOG_CFG_HAS_STDIO=0"/>
 									<listOptionValue builtIn="false" value="LOG_CFG_EN_SEGGER_RTT=1"/>
+									<listOptionValue builtIn="false" value="MICROPY_MODULE_FROZEN_MPY=1"/>
+									<listOptionValue builtIn="false" value="MICROPY_MODULE_FROZEN_STR=1"/>
+									<listOptionValue builtIn="false" value="MICROPY_QSTR_EXTRA_POOL=mp_qstr_frozen_const_pool"/>
 									<listOptionValue builtIn="false" value="STRCAT(x)=#x"/>
 									<listOptionValue builtIn="false" value="SEGGER_RTT_SECTION=STRCAT(.rtt_control_block)"/>
 									<listOptionValue builtIn="false" value="SEGGER_RTT_BUFFER_SECTION=STRCAT(.rtt_share)"/>

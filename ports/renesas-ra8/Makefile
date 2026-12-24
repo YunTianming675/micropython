@@ -244,7 +244,7 @@ SRC_QSTR += shared/runtime/sys_stdio_mphal.c
 
 # ---------- Object files ----------
 PORT_OBJ = $(addprefix $(BUILD)/, $(SRC_C:.c=.o))
-OBJ = $(PY_CORE_O)
+OBJ = $(PY_O)
 OBJ += $(PORT_OBJ)
 OBJ += $(addprefix $(BUILD)/, $(SRC_O))
 

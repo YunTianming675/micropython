@@ -1,6 +1,11 @@
 # 构建
 
-使用 IDE：e2studio 2026-07, FSP 版本 6.6.0。支持两种编译器，arm-none-eabi-gcc 和 LLVM Embedded Toolchain for Arm
+使用 IDE：e2studio 2026-07, FSP 版本 6.6.0。支持两种编译器，arm-none-eabi-gcc 和 LLVM Embedded Toolchain for Arm。在开始前，还需要更新这些需要的 git 子模块：
+
+```bash
+# 在工程根目录执行
+git submodule update --init lib/micropython-lib
+```
 
 ## 生成 FSP 文件
 

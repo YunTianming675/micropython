@@ -78,5 +78,10 @@
 			<type>2</type>
 			<locationURI>$%7BPARENT-4-PROJECT_LOC%7D/third</locationURI>
 		</link>
+		<link>
+			<name>src/frozen_content.c</name>
+			<type>1</type>
+			<locationURI>PARENT-4-PROJECT_LOC/build-DNRA8P1/GCC_CPU0/frozen_content.c</locationURI>
+		</link>
 	</linkedResources>
 </projectDescription>
