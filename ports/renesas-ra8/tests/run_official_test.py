@@ -103,13 +103,25 @@ def run_board_tests():
     # run-tests.py normalizes only the board's byteorder output before comparing
     # it with CPython's output, which ends in CRLF on Windows.
     byteorder_check = base_path("feature_check/byteorder.py")
+    attrtuple_test = base_path("basics/attrtuple2.py")
     check_output = subprocess.check_output
 
     def host_check_output(*args, **kwargs):
         output = check_output(*args, **kwargs)
         command = args[0] if args else kwargs.get("args")
-        if isinstance(command, (list, tuple)) and command and command[-1] == byteorder_check:
+        if not isinstance(command, (list, tuple)) or not command:
+            return output
+        if command[-1] == byteorder_check:
             return normalize_newlines(output)
+        # Windows CPython skips the three os.uname() checks. Supply their
+        # expected results so the runner still compares every board output line.
+        if (
+            command[-1] == attrtuple_test
+            and sys.platform == "win32"
+            and not hasattr(os, "uname")
+            and normalize_newlines(output) == b"SKIP\n"
+        ):
+            return b"True\nTrue\nTrue\n"
         return output
 
     # Raw REPL reports <stdin> for source sent over serial. Restore the known

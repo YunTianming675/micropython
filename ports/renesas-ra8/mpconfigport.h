@@ -29,6 +29,10 @@
 #define MICROPY_LONGINT_IMPL                MICROPY_LONGINT_IMPL_MPZ
 #endif
 
+#ifndef MICROPY_PY_OS_UNAME
+#define MICROPY_PY_OS_UNAME                 1
+#endif
+
 #ifndef MICROPY_PY_SYS_PLATFORM
 #define MICROPY_PY_SYS_PLATFORM             "renesas-ra8"
 #endif
@@ -39,6 +43,29 @@
 
 #ifndef MP_STATE_PORT
 #define MP_STATE_PORT 						MP_STATE_VM
+#endif
+
+/********************************* Debug settings *********************************/
+
+/* Enable debugger support, but current don't have a debugger tool directly support it.
+ * You have to writing a debugger tool, otherwise you can only write python code to trace code. */
+#ifndef MICROPY_PY_SYS_SETTRACE
+#define MICROPY_PY_SYS_SETTRACE             0
+#endif
+
+/* We can check heap memory */
+#ifndef MICROPY_PY_MICROPYTHON_MEM_INFO
+#define MICROPY_PY_MICROPYTHON_MEM_INFO     1
+#endif
+
+/* We can check stack memory */
+#ifndef MICROPY_PY_MICROPYTHON_STACK_USE
+#define MICROPY_PY_MICROPYTHON_STACK_USE    1
+#endif
+
+/* Allow set a limit for fault traceback */
+#ifndef MICROPY_PY_SYS_TRACEBACKLIMIT
+#define MICROPY_PY_SYS_TRACEBACKLIMIT       1
 #endif
 
 typedef long mp_off_t;

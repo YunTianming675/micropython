@@ -292,7 +292,7 @@ hex: $(BUILD)/$(FIRMWARE_NAME).hex
 # Require python package: compiledb
 .PHONY: gencdb
 gencdb:
-	compiledb -n make BOARD=$(BOARD) IS_GENCDB=true
+	compiledb -n make BOARD=$(BOARD) IS_GENCDB=true MICROPY_MPYCROSS_DEPENDENCY=
 	mkdir -p $(BUILD)
 	mv compile_commands.json $(BUILD)
 
