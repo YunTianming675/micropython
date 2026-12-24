@@ -159,7 +159,7 @@ rfp-cli -d RA -t jlink -if swd -erase-chip
     > DNRA8P1 CPU0 将 stdio 重定向至串口，CPU0 的日志输出通过 SEGGER RTTViewer 通道 0 输出；CPU1 的标准输出和日志通过 SEGGER RTTViewer 通道 1 输出
 
 ```bash
-# 根据实际设备修改 /dev/ACM1
+# 根据实际设备修改 /dev/ttyACM1
 minicom -D /dev/ttyACM1 -b 115200
 ```
 
@@ -169,3 +169,71 @@ minicom -D /dev/ttyACM1 -b 115200
 ```bash
 JLinkRTTLogger -Device R7KA8P1KF_CPU0 -If SWD -Speed 4000 -RTTAddress 0x221AFF50 -RTTChannel 1 "$HOME/Documents/$(date --rfc-3339=seconds).log"
 ```
+
+# 测试
+
+在 `ports/renesas-ra8/tests` 文件夹下有针对当前 port 的 Python 测试脚本，可以直接运行这些脚本测试固件能力。所有命令默认当前处于 `ports/renesas-ra8/tests` 文件夹下。
+
+命令示例给出的端口号务必根据实际连接进行修改，每台电脑会不一样。Windows 一般是 COM 开头，例如 `COM7`，Linux 下一般是 ttyACM 设备，例如 `/dev/ttyACM1` 
+
+## console.py
+
+RA8P1 有两个 CPU 核心：CPU0 - Cortex-M85 @1GHz，CPU1 - Cortex-M33 @250MHz。固件使用 CPU1 处理两个核心所有重定向到 UART 的标准输入和输出，并依赖共享内存。此脚本可测试输入输出的能力。运行测试：
+
+```bash
+python console.py COM7
+```
+
+## ctrl_c.py
+
+测试固件对 Ctrl+C 的响应是否正常。固件对 Ctrl+C 的响应不在中断上下文，而是在普通 FreeRTOS 的任务上下文中，且使用 MicroPython 的 WFE 机制。运行测试：
+
+```bash
+python ctrl_c.py COM7
+```
+
+## run_official_test.py
+
+> 注意：要运行此脚本，Python 环境需安装 `openpyxl` 包
+
+运行项目根目录下的 tests 下的测试脚本并将结果保存为 xlsx，仅支持单板测试，可以用 `--list` 列出此脚本支持的测试项：
+
+```bash
+python run_official_test.py --list
+basics             tests/basics
+extmod             tests/extmod
+extmod_hardware    tests/extmod_hardware
+float              tests/float
+import             tests/import
+inlineasm          tests/inlineasm/thumb
+io                 tests/io
+micropython        tests/micropython
+misc               tests/misc
+net_hosted         tests/net_hosted
+net_inet           tests/net_inet
+stress             tests/stress
+thread             tests/thread
+unicode            tests/unicode
+```
+
+默认会运行全部的测试，但也可以指定要进行的测试：
+
+```bash
+# 只测试 basics
+python run_official_test.py COM7 -d basics
+
+# 测试 basics 和 extmod
+python run_official_test.py COM7 -d basics extmod
+```
+
+测试结果会加上时间戳后保存到当前文件夹，也可以指定输出位置：
+
+```bash
+python run_official_test.py COM7 -o ~/Documents/result.xlsx
+
+# 在 Windows Powershell，中，可以用 Get-Data 获取时间戳
+python run_official_test.py COM7 -o ~/Documents/$(Get-Date -Format "yyyy_dd_MM_HH-mm").xlsx
+```
+
+
+

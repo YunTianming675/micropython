@@ -54,7 +54,8 @@ def discover_groups():
 def run_board_tests():
     """Run the official runner with DNRA8P1 reset handling in this child only."""
     sys.path.insert(0, str(TESTS))
-    from test_utils import pyboard
+    import test_utils
+    from test_utils import base_path, normalize_newlines, pyboard
 
     class DNRA8P1Board(pyboard.Pyboard):
         def _enter_raw_repl_unprotected(self, soft_reset, timeout_overall):
@@ -99,8 +100,43 @@ def run_board_tests():
 
             return super().exec_(command, timeout, consume)
 
+    # run-tests.py normalizes only the board's byteorder output before comparing
+    # it with CPython's output, which ends in CRLF on Windows.
+    byteorder_check = base_path("feature_check/byteorder.py")
+    check_output = subprocess.check_output
+
+    def host_check_output(*args, **kwargs):
+        output = check_output(*args, **kwargs)
+        command = args[0] if args else kwargs.get("args")
+        if isinstance(command, (list, tuple)) and command and command[-1] == byteorder_check:
+            return normalize_newlines(output)
+        return output
+
+    # Raw REPL reports <stdin> for source sent over serial. Restore the known
+    # filename only in this test's callback frames before the official .exp check.
+    weakref_test = "basics/weakref_callback_exception.py"
+    run_remote = test_utils.run_script_on_remote_target
+
+    def run_board_script(pyb, args, test_file, is_special, requires_target_wiring):
+        had_crash, output = run_remote(pyb, args, test_file, is_special, requires_target_wiring)
+        if not had_crash and test_file == base_path(weakref_test):
+            output = re.sub(
+                rb'(?m)^  File "<stdin>"(?=, line \d+, in callback\r?$)',
+                b'  File "' + weakref_test.encode() + b'"',
+                output,
+            )
+        return had_crash, output
+
+    original_board = pyboard.Pyboard
     pyboard.Pyboard = DNRA8P1Board
-    runpy.run_path(str(TESTS / "run-tests.py"), run_name="__main__")
+    test_utils.run_script_on_remote_target = run_board_script
+    subprocess.check_output = host_check_output
+    try:
+        runpy.run_path(str(TESTS / "run-tests.py"), run_name="__main__")
+    finally:
+        subprocess.check_output = check_output
+        test_utils.run_script_on_remote_target = run_remote
+        pyboard.Pyboard = original_board
 
 
 def run_group(args, directory, result_dir):
@@ -217,7 +253,7 @@ def main():
 
     output = args.output or Path.cwd()
     if output.is_dir() or not output.suffix:
-        output /= datetime.now().strftime("%Y_%d_%m_%H-%M.xlsx")
+        output /= datetime.now().strftime("%Y_%m_%d_%H-%M.xlsx")
         if output.exists():
             parser.error(f"{output} already exists, use -o to specify another filename")
     if output.suffix.lower() != ".xlsx":

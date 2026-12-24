@@ -15,10 +15,26 @@
 #define MICROPY_ENABLE_GC					1
 #endif
 
+#ifndef MICROPY_FLOAT_IMPL
+#define MICROPY_FLOAT_IMPL                  MICROPY_FLOAT_IMPL_DOUBLE
+#endif
+
 #if MICROPY_ENABLE_GC
 #ifndef MICROPY_HEAP_SIZE
 #define MICROPY_HEAP_SIZE					(128 * 1024)
 #endif
+#endif
+
+#ifndef MICROPY_LONGINT_IMPL
+#define MICROPY_LONGINT_IMPL                MICROPY_LONGINT_IMPL_MPZ
+#endif
+
+#ifndef MICROPY_PY_SYS_PLATFORM
+#define MICROPY_PY_SYS_PLATFORM             "renesas-ra8"
+#endif
+
+#ifndef MP_SSIZE_MAX
+#define MP_SSIZE_MAX                        __INT32_MAX__
 #endif
 
 #ifndef MP_STATE_PORT
