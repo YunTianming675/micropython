@@ -45,7 +45,13 @@
 #define MP_STATE_PORT 						MP_STATE_VM
 #endif
 
-/********************************* Debug settings *********************************/
+/********************************* File System    *********************************/
+
+#ifndef MICROPY_READER_VFS
+#define MICROPY_READER_VFS                  1
+#endif
+
+/********************************* Debug Settings *********************************/
 
 /* Enable debugger support, but current don't have a debugger tool directly support it.
  * You have to writing a debugger tool, otherwise you can only write python code to trace code. */

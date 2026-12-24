@@ -203,13 +203,6 @@ void mp_hal_wait_for_event(uint32_t timeout_ms)
     ulTaskNotifyTake(pdTRUE, ticks);
 }
 
-mp_lexer_t *mp_lexer_new_from_file(qstr filename)
-{
-    mp_raise_OSError(MP_ENOENT);
-
-    return NULL;
-}
-
 void nlr_jump_fail(void *val)
 {
 	LOGE("NLR jump failed, val: 0x%p", val);

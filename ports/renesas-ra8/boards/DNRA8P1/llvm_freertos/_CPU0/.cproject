@@ -109,6 +109,12 @@
 									<listOptionValue builtIn="false" value="BUFFER_SIZE_UP=8000"/>
 									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_RPMSG=1"/>
 									<listOptionValue builtIn="false" value="FFCONF_H=STRCAT(lib/oofatfs/ffconf.h)"/>
+									<listOptionValue builtIn="false" value="LFS2_NO_ASSERT"/>
+									<listOptionValue builtIn="false" value="LFS2_NO_ERROR"/>
+									<listOptionValue builtIn="false" value="LFS2_NO_DEBUG"/>
+									<listOptionValue builtIn="false" value="LFS2_DEFINES=extmod/littlefs-include/lfs2_defines.h"/>
+									<listOptionValue builtIn="false" value="LFS2_NO_MALLOC"/>
+									<listOptionValue builtIn="false" value="LFS2_NO_WARN"/>
 									<listOptionValue builtIn="false" value="LOG_CFG_HAS_STDIO=0"/>
 									<listOptionValue builtIn="false" value="LOG_CFG_EN_SEGGER_RTT=1"/>
 									<listOptionValue builtIn="false" value="MICROPY_QSTR_EXTRA_POOL=mp_qstr_frozen_const_pool"/>

@@ -193,6 +193,14 @@ CFLAGS += -DLOG_CFG_EN_SEGGER_RTT=1
 CFLAGS += -DSEGGER_RTT_SECTION=\".rtt_control_block\"
 CFLAGS += -DSEGGER_RTT_BUFFER_SECTION=\".rtt_share\"
 
+# As same as extmod/extmode.mk
+CFLAGS += -DLFS2_NO_MALLOC
+CFLAGS += -DLFS2_NO_DEBUG
+CFLAGS += -DLFS2_NO_WARN
+CFLAGS += -DLFS2_NO_ERROR
+CFLAGS += -DLFS2_NO_ASSERT
+CFLAGS += -DLFS2_DEFINES=extmod/littlefs-include/lfs2_defines.h
+
 # Optimization
 CFLAGS += -O2
 CFLAGS += -g
