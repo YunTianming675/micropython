@@ -80,6 +80,7 @@ SRC_C += third/SEGGER_RTT/SEGGER_RTT.c
 
 # MicroPython source files
 SRC_C += extmod/machine_mem.c
+SRC_C += extmod/modasyncio.c
 SRC_C += extmod/modbinascii.c
 SRC_C += extmod/modhashlib.c
 SRC_C += extmod/modheapq.c
@@ -90,6 +91,7 @@ SRC_C += extmod/modos.c
 SRC_C += extmod/modplatform.c
 SRC_C += extmod/modrandom.c
 SRC_C += extmod/modre.c
+SRC_C += extmod/modselect.c
 SRC_C += extmod/modtime.c
 SRC_C += extmod/moductypes.c
 SRC_C += extmod/modvfs.c
@@ -225,6 +227,7 @@ LDFLAGS += -Wl,-Map=$@.map -Wl,--cref -Wl,--gc-sections
 
 # ---------- QSTR sources (for string interning) ----------
 SRC_QSTR += extmod/machine_mem.c
+SRC_QSTR += extmod/modasyncio.c
 SRC_QSTR += extmod/modbinascii.c
 SRC_QSTR += extmod/modhashlib.c
 SRC_QSTR += extmod/modheapq.c
@@ -235,6 +238,7 @@ SRC_QSTR += extmod/modos.c
 SRC_QSTR += extmod/modplatform.c
 SRC_QSTR += extmod/modrandom.c
 SRC_QSTR += extmod/modre.c
+SRC_QSTR += extmod/modselect.c
 SRC_QSTR += extmod/modtime.c
 SRC_QSTR += extmod/moductypes.c
 SRC_QSTR += extmod/modvfs.c
