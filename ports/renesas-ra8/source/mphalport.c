@@ -1,6 +1,7 @@
 /*================================== INCLUDES =====================================================*/
 
 #include <stdio.h>
+#include <string.h>
 
 #include "console.h"
 #include "hal_data.h"
@@ -89,6 +90,35 @@ void mp_hal_delay_ms(mp_uint_t ms)
 void mp_hal_delay_us(mp_uint_t us)
 {
     R_BSP_SoftwareDelay(us, BSP_DELAY_UNITS_MICROSECONDS);
+}
+
+void mp_hal_get_random(size_t n, uint8_t *buf)
+{
+    uint32_t err;
+    size_t len;
+    uint8_t random_buf[16];
+
+    while (n > 0) {
+        err = R_RSIP_RandomNumberGenerate(g_rsip.p_ctrl, random_buf);
+        if (err) {
+            LOGE("RandomNumberGenerate() failed: %" PRIu32, err);
+            mp_raise_OSError(MP_EIO);
+        }
+
+        len = n < sizeof(random_buf) ? n : sizeof(random_buf);
+        memcpy(buf, random_buf, len);
+        buf += len;
+        n -= len;
+    }
+}
+
+uint32_t mp_hal_get_hw_random_u32(void)
+{
+    uint32_t val;
+
+    mp_hal_get_random(sizeof(val), (uint8_t *)&val);
+
+    return val;
 }
 
 void mp_hal_set_interrupt_char(int c)

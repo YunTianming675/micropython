@@ -1,5 +1,5 @@
-#ifndef __COMMON_H
-#define __COMMON_H
+#ifndef __BOARD_COMMON_H
+#define __BOARD_COMMON_H
 
 #ifdef __cplusplus
 extern "C" {

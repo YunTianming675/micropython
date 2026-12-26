@@ -11,6 +11,7 @@
 extern "C" {
 #endif
 
+void mp_hal_get_random(size_t n, uint8_t *buf);
 void mp_hal_set_interrupt_char(int c);
 void mp_hal_stdin_process(void);
 void mp_hal_wait_for_event(uint32_t timeout_ms);

@@ -81,6 +81,17 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/rm_freertos_port}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/aws/FreeRTOS/FreeRTOS/Source/include}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/arm/CMSIS_6/CMSIS/Core/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/sb_lib/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/rsip/ra_rsip_e50d/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/common}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/primitive/ra_rsip_e50d}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/inc/instances}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/private}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/primitive}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/inc/api}&quot;"/>
 								</option>
 								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input.2092985860" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input"/>
 							</tool>
@@ -136,6 +147,17 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/rm_freertos_port}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/aws/FreeRTOS/FreeRTOS/Source/include}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/arm/CMSIS_6/CMSIS/Core/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/sb_lib/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/rsip/ra_rsip_e50d/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/common}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/primitive/ra_rsip_e50d}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/inc/instances}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/private}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/primitive}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/inc/api}&quot;"/>
 								</option>
 								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.84915633" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input"/>
 							</tool>
@@ -180,6 +202,124 @@
 							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.585286520" name="GNU Arm Cross Print Size" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize">
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.printsize.format.2117851280" name="Size format" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.printsize.format"/>
 							</tool>
+						</toolChain>
+					</folderInfo>
+					<folderInfo id="com.renesas.cdt.managedbuild.gnuarm.config.elf.debug.739897481./ra/aws" name="aws" resourcePath="ra/aws">
+						<toolChain id="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.debug.1915330018" name="GCC ARM Embedded" superClass="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.debug" unusedChildren="">
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1447012935.1468720215" name="Create flash image" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1447012935"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.704272224.695920031" name="Create extended listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.704272224"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1934316721.401659999" name="Print size" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1934316721"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.847565656.1631284742" name="Echo tool command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.847565656"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.2137137364.69849086" name="Optimization Level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.2137137364"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.1971161829.1635662173" name="Message length (-fmessage-length=0)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.1971161829"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.227952363.1638060835" name="'char' is signed (-fsigned-char)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.227952363"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.253340261.1348744583" name="Function sections (-ffunction-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.253340261"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.2098572056.507859111" name="Data sections (-fdata-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.2098572056"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1723362649.904624515" name="Debug level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1723362649"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.499067998.1162305882" name="Debug format" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.499067998"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.573519384.145032818" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.573519384"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.1182585440.1638343573" name="Architecture" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.1182585440"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.1537810476.1652715735" name="Arm family (-mcpu)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.1537810476"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1675195435.1330472642" name="Instruction set" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1675195435"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.1276433147.1797963346" name="Prefix" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.1276433147"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1251101291.1222607489" name="C compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1251101291"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.1849566564.1731929949" name="C++ compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.1849566564"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.794389140.1950007647" name="Disable optimizations based on the type of expressions (-fno-strict-aliasing)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.794389140"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.414605031.792451474" name="Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.414605031"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.1043076686.1342648485" name="Hex/Bin converter" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.1043076686"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.46694999.1185600384" name="Listing generator" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.46694999"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.662875511.1069348087" name="Size command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.662875511"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.1690798505.1526703162" name="Build command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.1690798505"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.1063651676.1131951845" name="Remove command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.1063651676"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1536353684.1557259566" name="Warn on various unused elements (-Wunused)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1536353684"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.167079659.892340086" name="Warn on uninitialized variables (-Wuninitialised)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.167079659"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.631692096.15058229" name="Enable all common warnings (-Wall)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.631692096"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1862424326.1720143484" name="Enable extra warnings (-Wextra)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1862424326"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.369367278.775055636" name="Warn on undeclared global function (-Wmissing-declaration)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.369367278"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1518244057.1101972404" name="Warn on implicit conversions (-Wconversion)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1518244057"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.1505440530.249907937" name="Warn if pointer arithmetic (-Wpointer-arith)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.1505440530"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.1210977804.1372649707" name="Warn if shadowed variable (-Wshadow)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.1210977804"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.1410873058.1834903441" name="Warn if suspicious logical ops (-Wlogical-op)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.1410873058"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.807922680.1230649172" name="Warn if struct is returned (-Wagreggate-return)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.807922680"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.2020289872.1631348117" name="Warn if floats are compared as equal (-Wfloat-equal)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.2020289872"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.1115999375.1856218422" name="Other target flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.1115999375"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.2028189879.202851091" name="Float ABI" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.2028189879"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.other.792211729.1822854696" name="Other warning flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.other.792211729"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.498734494" name="GNU Arm Cross Assembler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.1971509328">
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input.1703706492" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1445742844" name="GNU Arm Cross C Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1442783148">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other.2103833921" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.1740329875" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.323245835" name="GNU Arm Cross C++ Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.1316192817">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other.1106216400" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.666127654" name="GNU Arm Cross C Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.1039175471"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.42363285" name="GNU Arm Cross C++ Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.207272490"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.35959797" name="GNU Arm Cross Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.1859665066"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.1853168337" name="GNU Arm Cross Create Flash Image" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.1076695027"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.411150084" name="GNU Arm Cross Create Listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.1941892084"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.444970612" name="GNU Arm Cross Print Size" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.585286520"/>
+						</toolChain>
+					</folderInfo>
+					<folderInfo id="com.renesas.cdt.managedbuild.gnuarm.config.elf.debug.739897481./ra/arm" name="arm" resourcePath="ra/arm">
+						<toolChain id="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.debug.812938073" name="GCC ARM Embedded" superClass="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.debug" unusedChildren="">
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1447012935.1303647335" name="Create flash image" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1447012935"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.704272224.1094876398" name="Create extended listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.704272224"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1934316721.854807594" name="Print size" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1934316721"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.847565656.185385010" name="Echo tool command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.847565656"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.2137137364.179605831" name="Optimization Level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.2137137364"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.1971161829.1715680312" name="Message length (-fmessage-length=0)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.1971161829"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.227952363.273629446" name="'char' is signed (-fsigned-char)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.227952363"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.253340261.657441366" name="Function sections (-ffunction-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.253340261"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.2098572056.1347838456" name="Data sections (-fdata-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.2098572056"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1723362649.227385849" name="Debug level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1723362649"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.499067998.1612252237" name="Debug format" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.499067998"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.573519384.117521054" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.573519384"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.1182585440.76159646" name="Architecture" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.1182585440"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.1537810476.748628525" name="Arm family (-mcpu)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.1537810476"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1675195435.1692392138" name="Instruction set" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1675195435"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.1276433147.987435733" name="Prefix" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.1276433147"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1251101291.2036435469" name="C compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1251101291"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.1849566564.495410949" name="C++ compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.1849566564"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.794389140.184342795" name="Disable optimizations based on the type of expressions (-fno-strict-aliasing)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.794389140"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.414605031.1799991564" name="Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.414605031"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.1043076686.1503465066" name="Hex/Bin converter" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.1043076686"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.46694999.61927171" name="Listing generator" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.46694999"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.662875511.611423465" name="Size command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.662875511"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.1690798505.988751055" name="Build command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.1690798505"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.1063651676.1733881838" name="Remove command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.1063651676"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1536353684.104274354" name="Warn on various unused elements (-Wunused)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1536353684"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.167079659.289672452" name="Warn on uninitialized variables (-Wuninitialised)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.167079659"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.631692096.1350076637" name="Enable all common warnings (-Wall)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.631692096"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1862424326.804141382" name="Enable extra warnings (-Wextra)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1862424326"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.369367278.5241334" name="Warn on undeclared global function (-Wmissing-declaration)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.369367278"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1518244057.1835046303" name="Warn on implicit conversions (-Wconversion)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1518244057"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.1505440530.1217936327" name="Warn if pointer arithmetic (-Wpointer-arith)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.1505440530"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.1210977804.1085690666" name="Warn if shadowed variable (-Wshadow)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.1210977804"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.1410873058.1510818965" name="Warn if suspicious logical ops (-Wlogical-op)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.1410873058"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.807922680.307773629" name="Warn if struct is returned (-Wagreggate-return)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.807922680"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.2020289872.1485134670" name="Warn if floats are compared as equal (-Wfloat-equal)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.2020289872"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.1115999375.1349600575" name="Other target flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.1115999375"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.2028189879.1621821807" name="Float ABI" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.2028189879"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.other.792211729.1257767554" name="Other warning flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.other.792211729"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.2095676339" name="GNU Arm Cross Assembler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.1971509328">
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input.1542073765" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1384048881" name="GNU Arm Cross C Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.1442783148">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other.215899092" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.1177504965" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.610689953" name="GNU Arm Cross C++ Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.1316192817">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other.649427453" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.1545946255" name="GNU Arm Cross C Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.1039175471"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.338867047" name="GNU Arm Cross C++ Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.207272490"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.854522929" name="GNU Arm Cross Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.1859665066"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.1983816574" name="GNU Arm Cross Create Flash Image" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.1076695027"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.1209578335" name="GNU Arm Cross Create Listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.1941892084"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.1253419387" name="GNU Arm Cross Print Size" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.585286520"/>
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
@@ -278,6 +418,17 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/rm_freertos_port}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/aws/FreeRTOS/FreeRTOS/Source/include}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/arm/CMSIS_6/CMSIS/Core/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/sb_lib/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/rsip/ra_rsip_e50d/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/common}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/primitive/ra_rsip_e50d}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/inc/instances}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/private}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/primitive}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/inc/api}&quot;"/>
 								</option>
 								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input.462992771" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input"/>
 							</tool>
@@ -312,6 +463,17 @@
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/rm_freertos_port}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/aws/FreeRTOS/FreeRTOS/Source/include}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/arm/CMSIS_6/CMSIS/Core/Include}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/sb_lib/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/rsip/ra_rsip_e50d/inc}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx/lib/common}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/private/ra_rsip_e5xx}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/primitive/ra_rsip_e50d}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/ra/inc/instances}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/public}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/private}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/primitive}&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra/fsp/src/r_rsip_protected/crypto_procedures_protected/src/rsip/common/inc/api}&quot;"/>
 								</option>
 								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.659746868" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input"/>
 							</tool>
@@ -356,6 +518,122 @@
 							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.1983479305" name="GNU Arm Cross Print Size" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize">
 								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.printsize.format.738735818" name="Size format" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.printsize.format"/>
 							</tool>
+						</toolChain>
+					</folderInfo>
+					<folderInfo id="com.renesas.cdt.managedbuild.gnuarm.config.elf.release.1472171291./ra/aws" name="aws" resourcePath="ra/aws">
+						<toolChain id="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.release.863261925" name="GCC ARM Embedded" superClass="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.release" unusedChildren="">
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1201959323.835085202" name="Create flash image" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1201959323"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.627211259.496822706" name="Create extended listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.627211259"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1711669752.1005479302" name="Print size" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1711669752"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.633494152.1332558047" name="Echo tool command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.633494152"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.518399938.1418697037" name="Optimization Level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.518399938"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.444963024.1518982203" name="Message length (-fmessage-length=0)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.444963024"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.764209113.1148276525" name="'char' is signed (-fsigned-char)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.764209113"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.1641772219.2001294367" name="Function sections (-ffunction-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.1641772219"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.553828218.895715806" name="Data sections (-fdata-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.553828218"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1106766661.1663085676" name="Debug level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1106766661"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.811028409.2044821508" name="Debug format" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.811028409"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.1035600216.58416214" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.1035600216"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.216915209.1677094229" name="Architecture" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.216915209"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.566035746.1205909316" name="Arm family (-mcpu)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.566035746"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1646190615.1325886625" name="Instruction set" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1646190615"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.2145932227.1491297983" name="Prefix" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.2145932227"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1235921964.1572398004" name="C compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1235921964"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.674990564.1707512599" name="C++ compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.674990564"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.1548110735.165027391" name="Disable optimizations based on the type of expressions (-fno-strict-aliasing)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.1548110735"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.1401054172.1106435768" name="Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.1401054172"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.2044087919.1035354365" name="Hex/Bin converter" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.2044087919"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.932518618.1588775505" name="Listing generator" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.932518618"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.1149201480.485005644" name="Size command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.1149201480"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.781932051.592792619" name="Build command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.781932051"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.2110373107.381167082" name="Remove command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.2110373107"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1281806429.88819826" name="Warn on various unused elements (-Wunused)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1281806429"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.131599066.976552939" name="Warn on uninitialized variables (-Wuninitialised)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.131599066"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.151362194.464284143" name="Enable all common warnings (-Wall)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.151362194"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1558057298.1799597843" name="Enable extra warnings (-Wextra)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1558057298"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.1640560378.1044879801" name="Warn on undeclared global function (-Wmissing-declaration)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.1640560378"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1808079922.1906358024" name="Warn on implicit conversions (-Wconversion)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1808079922"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.613293229.1082965614" name="Warn if pointer arithmetic (-Wpointer-arith)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.613293229"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.269535657.1562865075" name="Warn if shadowed variable (-Wshadow)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.269535657"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.498938702.541032476" name="Warn if suspicious logical ops (-Wlogical-op)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.498938702"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.668224900.1333282126" name="Warn if struct is returned (-Wagreggate-return)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.668224900"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.97539120.535258489" name="Warn if floats are compared as equal (-Wfloat-equal)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.97539120"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.157460556.748008977" name="Other target flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.157460556"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.1382904411.1925749330" name="Float ABI" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.1382904411"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.118498826" name="GNU Arm Cross Assembler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.899037455">
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input.1130384287" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.739353268" name="GNU Arm Cross C Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.588691762">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other.11875887" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.829245440" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.1711458899" name="GNU Arm Cross C++ Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.924455281">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other.1839386891" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.1319306905" name="GNU Arm Cross C Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.90019612"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.792208208" name="GNU Arm Cross C++ Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.496392739"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.1712801391" name="GNU Arm Cross Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.393526264"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.1486953580" name="GNU Arm Cross Create Flash Image" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.466510379"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.1010323181" name="GNU Arm Cross Create Listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.1427302252"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.1269409678" name="GNU Arm Cross Print Size" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.1983479305"/>
+						</toolChain>
+					</folderInfo>
+					<folderInfo id="com.renesas.cdt.managedbuild.gnuarm.config.elf.release.1472171291./ra/arm" name="arm" resourcePath="ra/arm">
+						<toolChain id="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.release.1979172220" name="GCC ARM Embedded" superClass="com.renesas.cdt.managedbuild.gnuarm.toolchain.elf.release" unusedChildren="">
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1201959323.85980692" name="Create flash image" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createflash.1201959323"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.627211259.1555061578" name="Create extended listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.createlisting.627211259"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1711669752.271748296" name="Print size" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.printsize.1711669752"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.633494152.1939193669" name="Echo tool command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.addtools.showCommand.633494152"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.518399938.541685250" name="Optimization Level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.level.518399938"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.444963024.1969521227" name="Message length (-fmessage-length=0)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.messagelength.444963024"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.764209113.466914311" name="'char' is signed (-fsigned-char)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.signedchar.764209113"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.1641772219.1693857305" name="Function sections (-ffunction-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.functionsections.1641772219"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.553828218.1865961492" name="Data sections (-fdata-sections)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.datasections.553828218"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1106766661.1320137039" name="Debug level" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.level.1106766661"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.811028409.822577371" name="Debug format" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.debugging.format.811028409"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.1035600216.1084018420" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.toolchain.name.1035600216"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.216915209.549371542" name="Architecture" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.architecture.216915209"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.566035746.2118092046" name="Arm family (-mcpu)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.family.566035746"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1646190615.711352739" name="Instruction set" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.instructionset.1646190615"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.2145932227.398407477" name="Prefix" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.prefix.2145932227"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1235921964.1405775026" name="C compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.c.1235921964"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.674990564.936547969" name="C++ compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.cpp.674990564"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.1548110735.196036790" name="Disable optimizations based on the type of expressions (-fno-strict-aliasing)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.optimization.nostrictaliasing.1548110735"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.1401054172.963948159" name="Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.ar.1401054172"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.2044087919.1907535312" name="Hex/Bin converter" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objcopy.2044087919"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.932518618.2084699344" name="Listing generator" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.objdump.932518618"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.1149201480.1556256027" name="Size command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.size.1149201480"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.781932051.1772876456" name="Build command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.make.781932051"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.2110373107.167771376" name="Remove command" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.command.rm.2110373107"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1281806429.795097625" name="Warn on various unused elements (-Wunused)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.unused.1281806429"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.131599066.1249020674" name="Warn on uninitialized variables (-Wuninitialised)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.uninitialized.131599066"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.151362194.1456072317" name="Enable all common warnings (-Wall)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.allwarn.151362194"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1558057298.1555887560" name="Enable extra warnings (-Wextra)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.extrawarn.1558057298"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.1640560378.1513094276" name="Warn on undeclared global function (-Wmissing-declaration)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.missingdeclaration.1640560378"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1808079922.1709986945" name="Warn on implicit conversions (-Wconversion)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.conversion.1808079922"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.613293229.1295729693" name="Warn if pointer arithmetic (-Wpointer-arith)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.pointerarith.613293229"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.269535657.168975684" name="Warn if shadowed variable (-Wshadow)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.shadow.269535657"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.498938702.2093826665" name="Warn if suspicious logical ops (-Wlogical-op)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.logicalop.498938702"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.668224900.1153921365" name="Warn if struct is returned (-Wagreggate-return)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.agreggatereturn.668224900"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.97539120.964055687" name="Warn if floats are compared as equal (-Wfloat-equal)" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.warnings.floatequal.97539120"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.157460556.1248933974" name="Other target flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.target.other.157460556"/>
+							<option id="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.1382904411.1150487858" name="Float ABI" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.arm.target.fpu.abi.1382904411"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.617547393" name="GNU Arm Cross Assembler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.899037455">
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input.1179723449" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.assembler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.936768835" name="GNU Arm Cross C Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.588691762">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other.419597194" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.c.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+								<inputType id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input.168740859" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.compiler.input"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.195732550" name="GNU Arm Cross C++ Compiler" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.compiler.924455281">
+								<option id="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other.1136625465" name="Other compiler flags" superClass="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.other" value="-w -flax-vector-conversions --param=min-pagesize=0" valueType="string"/>
+							</tool>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.1066327356" name="GNU Arm Cross C Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.c.linker.90019612"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.1658720683" name="GNU Arm Cross C++ Linker" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.cpp.linker.496392739"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.877147847" name="GNU Arm Cross Archiver" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.archiver.393526264"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.1926832682" name="GNU Arm Cross Create Flash Image" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createflash.466510379"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.1781533504" name="GNU Arm Cross Create Listing" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.createlisting.1427302252"/>
+							<tool id="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.773048367" name="GNU Arm Cross Print Size" superClass="ilg.gnuarmeclipse.managedbuild.cross.tool.printsize.1983479305"/>
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>

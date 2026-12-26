@@ -1,4 +1,4 @@
-#include "common.h"
+#include "board_common.h"
 #include "console.h"
 #include "hal_data.h"
 #include "mphalport.h"

@@ -1,7 +1,7 @@
 #include <inttypes.h>
 #include <stdio.h>
 
-#include "common.h"
+#include "board_common.h"
 #include "console.h"
 #include "mpconfigport.h"
 #include "repl_thread.h"
@@ -65,6 +65,8 @@ void repl_thread_entry(void *pvParameters)
 				NULL,
 				CONSOLE_THREAD_PRIORITY,
 				&g_console_thread_handle);
+	
+	R_RSIP_Open(g_rsip.p_ctrl, g_rsip.p_cfg);
 
 soft_reset:
 	/* Must less than thread stack size, current: 0x2000 */
