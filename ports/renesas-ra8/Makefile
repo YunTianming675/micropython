@@ -82,6 +82,8 @@ SRC_C += third/SEGGER_RTT/SEGGER_RTT.c
 SRC_C += extmod/machine_mem.c
 SRC_C += extmod/modasyncio.c
 SRC_C += extmod/modbinascii.c
+SRC_C += extmod/modbtree.c
+SRC_C += extmod/moddeflate.c
 SRC_C += extmod/modhashlib.c
 SRC_C += extmod/modheapq.c
 SRC_C += extmod/modjson.c
@@ -106,7 +108,7 @@ SRC_C += lib/littlefs/lfs2.c
 SRC_C += lib/littlefs/lfs2_util.c
 SRC_C += lib/oofatfs/ff.c
 SRC_C += lib/oofatfs/ffunicode.c
-SRC_C += lib/uzlib/crc32.c
+SRC_C += shared/libc/abort_.c
 SRC_C += shared/readline/readline.c
 SRC_C += shared/runtime/gchelper_generic.c
 SRC_C += shared/runtime/mpirq.c
@@ -114,11 +116,29 @@ SRC_C += shared/runtime/pyexec.c
 SRC_C += shared/runtime/sys_stdio_mphal.c
 SRC_C += shared/timeutils/timeutils.c
 
+# Berkeley DB backend for btree
+BTREE_DIR = lib/berkeley-db-1.xx
+SRC_C += $(BTREE_DIR)/btree/bt_close.c
+SRC_C += $(BTREE_DIR)/btree/bt_conv.c
+SRC_C += $(BTREE_DIR)/btree/bt_debug.c
+SRC_C += $(BTREE_DIR)/btree/bt_delete.c
+SRC_C += $(BTREE_DIR)/btree/bt_get.c
+SRC_C += $(BTREE_DIR)/btree/bt_open.c
+SRC_C += $(BTREE_DIR)/btree/bt_overflow.c
+SRC_C += $(BTREE_DIR)/btree/bt_page.c
+SRC_C += $(BTREE_DIR)/btree/bt_put.c
+SRC_C += $(BTREE_DIR)/btree/bt_search.c
+SRC_C += $(BTREE_DIR)/btree/bt_seq.c
+SRC_C += $(BTREE_DIR)/btree/bt_split.c
+SRC_C += $(BTREE_DIR)/btree/bt_utils.c
+SRC_C += $(BTREE_DIR)/mpool/mpool.c
+
 # ---------- Include paths ----------
 INC += -I.
 INC += -Isource
 INC += -Ithird
 INC += -I$(TOP)
+INC += -I$(TOP)/$(BTREE_DIR)/include
 INC += -I$(BUILD)
 INC += -I$(BOARD_DIR)/share
 INC += -I$(__FSP_PROJECT_DIR)/Debug
@@ -203,6 +223,9 @@ CFLAGS += -DLFS2_NO_ERROR
 CFLAGS += -DLFS2_NO_ASSERT
 CFLAGS += -DLFS2_DEFINES=extmod/littlefs-include/lfs2_defines.h
 
+# Berkeley DB configuration
+CFLAGS += -DBERKELEY_DB_CONFIG_FILE=\"extmod/berkeley-db/berkeley_db_config_port.h\"
+
 # Optimization
 CFLAGS += -O2
 CFLAGS += -g
@@ -229,6 +252,8 @@ LDFLAGS += -Wl,-Map=$@.map -Wl,--cref -Wl,--gc-sections
 SRC_QSTR += extmod/machine_mem.c
 SRC_QSTR += extmod/modasyncio.c
 SRC_QSTR += extmod/modbinascii.c
+SRC_QSTR += extmod/modbtree.c
+SRC_QSTR += extmod/moddeflate.c
 SRC_QSTR += extmod/modhashlib.c
 SRC_QSTR += extmod/modheapq.c
 SRC_QSTR += extmod/modjson.c
@@ -264,6 +289,12 @@ OBJ += $(addprefix $(BUILD)/, $(SRC_O))
 THIRT_SRC_C = $(filter $(__FSP_PROJECT_DIR)/ra/aws/FreeRTOS/% $(__FSP_PROJECT_DIR)/ra/fsp/src/rm_freertos_port/%,$(SRC_C))
 THIRT_OBJ = $(addprefix $(BUILD)/,$(THIRT_SRC_C:.c=.o))
 $(THIRT_OBJ): CFLAGS += -w
+
+# Suppress warnings only for the legacy Berkeley DB sources.
+$(BUILD)/$(BTREE_DIR)/%.o: CFLAGS += -Wno-old-style-definition -Wno-sign-compare -Wno-unused-parameter
+ifeq ($(COMPILER),LLVM)
+$(BUILD)/$(BTREE_DIR)/%.o: CFLAGS += -Wno-deprecated-non-prototype
+endif
 
 # ---------- Firmware targets ----------
 

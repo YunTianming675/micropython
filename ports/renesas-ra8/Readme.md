@@ -4,6 +4,8 @@
 
 ```bash
 # 在工程根目录执行
+git submodule update --init lib/berkeley-db-1.xx
+git submodule update --init lib/mbedtls
 git submodule update --init lib/micropython-lib
 ```
 

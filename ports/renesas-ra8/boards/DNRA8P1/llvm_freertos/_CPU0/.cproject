@@ -49,6 +49,7 @@
 							<option id="com.renesas.cdt.managedbuild.llvm.core.option.warnings.shadow.647436922" name="Warn for shadowed variables (-Wshadow)" superClass="com.renesas.cdt.managedbuild.llvm.core.option.warnings.shadow" value="false" valueType="boolean"/>
 							<option id="com.renesas.cdt.managedbuild.llvm.core.option.warnings.agreggatereturn.811278681" name="Warn if structures are returned (-Waggregate-return)" superClass="com.renesas.cdt.managedbuild.llvm.core.option.warnings.agreggatereturn" value="true" valueType="boolean"/>
 							<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="com.renesas.cdt.managedbuild.llvm.core.option.warnings.otherFlags.521641384" name="Other Flags" superClass="com.renesas.cdt.managedbuild.llvm.core.option.warnings.otherFlags" valueType="stringList">
+								<listOptionValue builtIn="false" value="-Wno-deprecated-non-prototype"/>
 								<listOptionValue builtIn="false" value="-Wno-enum-enum-conversion"/>
 								<listOptionValue builtIn="false" value="-Wno-format-security"/>
 								<listOptionValue builtIn="false" value="-Wno-implicit-int-conversion"/>
@@ -56,6 +57,7 @@
 								<listOptionValue builtIn="false" value="-Wno-implicit-int-float-conversion"/>
 								<listOptionValue builtIn="false" value="-Wno-parentheses-equality"/>
 								<listOptionValue builtIn="false" value="-Wno-shorten-64-to-32"/>
+								<listOptionValue builtIn="false" value="-Wno-sign-compare"/>
 								<listOptionValue builtIn="false" value="-Wno-sign-conversion"/>
 								<listOptionValue builtIn="false" value="-Wno-string-conversion"/>
 								<listOptionValue builtIn="false" value="-Wno-unused-parameter"/>
@@ -85,6 +87,7 @@
 									<listOptionValue builtIn="false" value="&quot;.&quot;"/>
 									<listOptionValue builtIn="false" value="../../../../.."/>
 									<listOptionValue builtIn="false" value="../../../../../../.."/>
+									<listOptionValue builtIn="false" value="../../../../../../../lib/berkeley-db-1.xx/include"/>
 									<listOptionValue builtIn="false" value="../../../../../build-DNRA8P1/LLVM_CPU0"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra_gen}&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${workspace_loc:/${ProjName}/ra_cfg/fsp_cfg}&quot;"/>
@@ -105,6 +108,7 @@
 									<listOptionValue builtIn="false" value="__PERFC_CFG_DISABLE_DEFAULT_SYSTICK_PORTING__=1"/>
 									<listOptionValue builtIn="false" value="__PERFC_CFG_PORTING_INCLUDE__=STRCAT(perf_counter/perfc_port_pmu.h)"/>
 									<listOptionValue builtIn="false" value="__PERFC_USE_PMU_PORTING__=1"/>
+									<listOptionValue builtIn="false" value="BERKELEY_DB_CONFIG_FILE=STRCAT(extmod/berkeley-db/berkeley_db_config_port.h)"/>
 									<listOptionValue builtIn="false" value="BOARD=DNRA8P1"/>
 									<listOptionValue builtIn="false" value="BUFFER_SIZE_UP=8000"/>
 									<listOptionValue builtIn="false" value="CONSOLE_CFG_USE_RPMSG=1"/>
@@ -372,13 +376,13 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="modframebuf.c|moddeflate.c|nimble|lwip-include|halow|btstack" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="extmod"/>
-						<entry excluding="uzlib/defl_static.c|uzlib/adler32.c|re1.5|mbedtls_errors|libm_dbl|libm|crypto-algorithms" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="lib"/>
+						<entry excluding="modframebuf.c|nimble|lwip-include|halow|btstack" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="extmod"/>
+						<entry excluding="uzlib|berkeley-db-1.xx/test|berkeley-db-1.xx/recno|berkeley-db-1.xx/man|berkeley-db-1.xx/hash|berkeley-db-1.xx/db|re1.5|mbedtls_errors|libm_dbl|libm|crypto-algorithms" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="lib"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="py"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="ra"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="ra_gen"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="share"/>
-						<entry excluding="runtime/stdout_helpers.c|runtime/softtimer.c|runtime/semihosting_rv32.c|runtime/interrupt_char.c|runtime/gchelper_thumb2.s|runtime/gchelper_thumb1.s|runtime/gchelper_rv64i.s|runtime/gchelper_rv32i.s|runtime/gchelper_native.c|runtime/gchelper_loong64.s|tinyusb|netutils|memzip|libc" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="shared"/>
+						<entry excluding="libc/string0.c|libc/printf.c|libc/__errno.c|runtime/stdout_helpers.c|runtime/softtimer.c|runtime/semihosting_rv32.c|runtime/interrupt_char.c|runtime/gchelper_thumb2.s|runtime/gchelper_thumb1.s|runtime/gchelper_rv64i.s|runtime/gchelper_rv32i.s|runtime/gchelper_native.c|runtime/gchelper_loong64.s|tinyusb|netutils|memzip" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="shared"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="source"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="third"/>
@@ -686,6 +690,7 @@
 					<sourceEntries>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="ra"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="ra_gen"/>
+						<entry excluding="string0.c|printf.c|__errno.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="shared/libc"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src"/>
 					</sourceEntries>
 				</configuration>

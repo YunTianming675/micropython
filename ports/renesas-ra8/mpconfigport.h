@@ -29,6 +29,10 @@
 #define MICROPY_LONGINT_IMPL                MICROPY_LONGINT_IMPL_MPZ
 #endif
 
+#ifndef MICROPY_PY_BTREE
+#define MICROPY_PY_BTREE                    1
+#endif
+
 #ifndef MICROPY_PY_OS_UNAME
 #define MICROPY_PY_OS_UNAME                 1
 #endif
@@ -49,6 +53,11 @@
 
 #ifndef MICROPY_READER_VFS
 #define MICROPY_READER_VFS                  1
+#endif
+
+/* Berkeley DB uses the POSIX-compatible stream callbacks. */
+#ifndef MICROPY_STREAMS_POSIX_API
+#define MICROPY_STREAMS_POSIX_API           MICROPY_PY_BTREE
 #endif
 
 /********************************* Debug Settings *********************************/
